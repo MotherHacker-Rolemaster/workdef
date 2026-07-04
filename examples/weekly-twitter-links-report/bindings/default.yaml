@@ -1,0 +1,7 @@
+role: analyst
+agent: agentdef:twitter-news-analyst
+source: AI-ROLEMASTER/dev/authoring/tutorial/twitter-news-analyst/twitter-news-analyst-agentdef
+notes: >
+  Reference deployment. The mission is agent-agnostic: any agent (or human)
+  covering the analyst role can execute it. This binding points to the
+  AgentDef package converted from the mature tutorial agent.

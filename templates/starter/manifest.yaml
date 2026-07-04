@@ -1,0 +1,4 @@
+name: my-mission
+description: <One-line description. Change the name and fill in the content.>
+spec_version: "0.1"
+kind: mission

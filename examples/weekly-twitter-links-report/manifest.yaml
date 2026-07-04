@@ -1,0 +1,26 @@
+name: weekly-twitter-links-report
+description: Weekly synthesis, analysis, and reporting of saved Twitter/X links for business partners.
+spec_version: "0.1"
+kind: mission
+
+tasks:
+  - tasks/collect-batch.md
+  - tasks/analyze-links.md
+  - tasks/write-report.md
+
+roles:
+  - name: analyst
+    description: Reads the link batch, analyzes content, and writes the report.
+
+bindings:
+  - bindings/default.yaml
+
+variants:
+  - variants/executive.md
+
+inputs:
+  - link_list
+  - date_range
+  - audience
+outputs:
+  - markdown_report
