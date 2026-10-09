@@ -1,0 +1,7 @@
+name: partner-intelligence-campaign
+description: Shared world for partner-facing intelligence reporting missions built from curated Twitter/X sources.
+spec_version: "0.3"
+kind: campaign
+
+missions:
+  - missions/weekly-twitter-links-report

@@ -1,0 +1,8 @@
+name: my-campaign
+description: <One-line description. Change the name and fill in the content.>
+spec_version: "0.3"
+kind: campaign
+
+# Add context/, stakeholders/, sites/, reference/ as the world grows.
+# Nest missions under missions/ and list them here:
+missions: []

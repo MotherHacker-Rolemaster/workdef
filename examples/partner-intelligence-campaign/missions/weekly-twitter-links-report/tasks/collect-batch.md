@@ -1,5 +1,9 @@
 # Collect the Weekly Batch
 
+## Objective
+
+Assemble the week's saved links into a single confirmed batch with its date range, audience, and focus settled.
+
 ## Inputs
 
 - List of tweet/thread URLs (file or pasted list)

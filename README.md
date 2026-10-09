@@ -12,14 +12,23 @@ WorkDef  (what is asked)   ──binding──▶   AgentDef  (what the agent is
 
 ## Ontology
 
-- **Campaign** — a bounded period or objective grouping missions
-- **Mission** — a self-contained unit of work with a deliverable (the package unit)
+- **Campaign** — a shared world of context: a client, account, or large program within which missions happen
+- **Mission** — a self-contained unit of demanded work with a deliverable
 - **Task** — the smallest meaningful unit of work inside a mission
 - **Role** — the slot a mission declares, which a binding maps to a concrete agent
+- **Plan** — the ordered arrangement of a mission's tasks (dependencies, roles, milestones): manifest `tasks:` as source of truth, optional `plan.md` narrative
+
+The design mirrors tabletop adventure modules: before any adventure, a module describes the world — the land, politics, notable characters, sites of interest, reference tables. Missions are one late chapter; everything before them is the context they assume. Likewise, a client can commission many missions, and none of them re-explains who the client is. Campaign context is written once and inherited by every nested mission.
+
+```
+campaign/          the world: context/, stakeholders/, sites/, reference/
+└── missions/      the commissioned work — assumes everything above
+    └── tasks/     atomic work items
+```
 
 ## Quick start
 
-The smallest valid mission:
+The smallest valid mission (standalone missions carry their own context):
 
 ```
 my-mission/
@@ -27,7 +36,7 @@ my-mission/
 └── manifest.yaml     # name: my-mission
 ```
 
-Copy [`templates/starter`](templates/starter) and fill it in. See [`spec/SPEC.md`](spec/SPEC.md) for the full specification (v0.1 draft) and [`examples/`](examples/) for a worked real-world mission bound to an AgentDef agent.
+Copy [`templates/starter`](templates/starter) for a mission or [`templates/starter-campaign`](templates/starter-campaign) for a campaign world. See [`spec/SPEC.md`](spec/SPEC.md) for the full specification (v0.3 draft) and [`examples/partner-intelligence-campaign`](examples/partner-intelligence-campaign) for a worked campaign with a nested mission bound to an AgentDef agent.
 
 ## Status
 

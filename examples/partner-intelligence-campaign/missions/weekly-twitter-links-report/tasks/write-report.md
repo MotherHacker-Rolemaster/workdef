@@ -1,5 +1,9 @@
 # Write the Report
 
+## Objective
+
+Turn the analysis notes into the final partner-ready markdown report, verified against the mission's acceptance criteria.
+
 ## Inputs
 
 - Per-link notes, theme groupings, and the inaccessible-links list from `analyze-links.md`

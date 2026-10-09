@@ -1,4 +1,15 @@
 name: my-mission
 description: <One-line description. Change the name and fill in the content.>
-spec_version: "0.1"
+spec_version: "0.3"
 kind: mission
+
+# Optional ordered plan. Short form (path string) or object form:
+# tasks:
+#   - tasks/first-task.md
+#   - path: tasks/second-task.md
+#     depends_on: [tasks/first-task.md]
+#     role: my-role
+#     milestone: true
+# roles:
+#   - name: my-role
+#     description: <Who this slot is for; bindings map it to an agent.>

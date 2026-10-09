@@ -1,5 +1,9 @@
 # Analyze Every Link
 
+## Objective
+
+Read and annotate every accessible link in the confirmed batch, producing attributed notes and theme groupings with full coverage.
+
 ## Inputs
 
 - The confirmed batch from `collect-batch.md`

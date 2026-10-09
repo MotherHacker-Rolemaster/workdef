@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkDef Builder — define the work, not the worker</title>
+<meta name="description" content="Answer a few plain-language questions — guided or in free conversation with Claude — and watch a portable WorkDef work definition fill itself in. Download it as a zip and hand it to any AI agent or human.">
+<style>
+  :root { --bg:#0f1117; --panel:#181b24; --panel2:#1f2330; --border:#2b3040; --text:#e6e8ee;
+          --muted:#8b91a5; --accent:#5b8cff; --accent2:#7fd1a8; --pend:#e8b45a; --radius:12px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:var(--text); min-height:100vh; }
+  .wrap { max-width:1200px; margin:0 auto; padding:32px 20px 60px; }
+  header h1 { font-size:1.7rem; margin:0 0 4px; } header h1 span { color:var(--accent); }
+  header p { color:var(--muted); margin:0 0 18px; }
+  .modes { display:flex; gap:8px; margin-bottom:14px; }
+  .mode { padding:8px 14px; border-radius:8px; font-size:.85rem; cursor:pointer;
+          background:var(--panel2); color:var(--muted); border:1px solid var(--border); }
+  .mode.on { color:var(--text); border-color:var(--accent); background:#1c2436; }
+  .cols { display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }
+  .chat { flex:1; min-width:340px; background:var(--panel); border:1px solid var(--border);
+          border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; }
+  .preview { flex:1.2; min-width:380px; background:var(--panel); border:1px solid var(--border);
+             border-radius:var(--radius); padding:18px; position:sticky; top:16px; }
+  .msgs { overflow-y:auto; max-height:48vh; margin-bottom:14px; }
+  .msg { margin:0 0 12px; padding:10px 14px; border-radius:10px; font-size:.92rem; line-height:1.45;
+         white-space:pre-wrap; }
+  .bot { background:var(--panel2); border:1px solid var(--border); }
+  .user { background:#22314f; margin-left:14%; }
+  .err { border-color:#8a4040; color:#ffb0b0; background:#2a1a1e; }
+  textarea, select, input[type=password], input[type=text] { width:100%; background:var(--panel2); color:var(--text);
+      border:1px solid var(--border); border-radius:8px; padding:10px; font-size:.9rem; font-family:inherit; }
+  .modelrow { display:flex; gap:6px; } .modelrow input { flex:1; } .modelrow button { padding:8px 12px; }
+  textarea { min-height:64px; resize:vertical; }
+  .btnrow { display:flex; gap:8px; margin-top:8px; }
+  button { padding:10px 14px; border-radius:8px; font-size:.9rem; cursor:pointer; border:0; }
+  .send { background:var(--accent); color:#fff; font-weight:600; flex:1; }
+  .send:disabled { opacity:.45; cursor:not-allowed; }
+  .skip { background:var(--panel2); color:var(--muted); border:1px solid var(--border); }
+  .dl   { background:var(--accent2); color:#0f1117; font-weight:700; width:100%; margin-top:12px; }
+  .dl:disabled { opacity:.4; cursor:not-allowed; }
+  #llmSetup { border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px;
+              background:#141720; }
+  #llmSetup label { font-size:.78rem; color:var(--muted); display:block; margin:8px 0 4px; }
+  #llmSetup .note { font-size:.74rem; color:var(--muted); margin-top:8px; line-height:1.5; }
+  #llmSetup .remember { display:flex; gap:6px; align-items:center; margin-top:6px; font-size:.78rem; color:var(--muted); }
+  #llmSetup .remember input { width:auto; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tab { padding:6px 10px; border-radius:7px; font-size:.78rem; background:var(--panel2);
+         border:1px solid var(--border); color:var(--muted); cursor:pointer; }
+  .tab.on { color:var(--text); border-color:var(--accent); }
+  .tab.done::before { content:"✔ "; color:var(--accent2); }
+  .tab.part::before { content:"~ "; color:var(--pend); }
+  .tab.todo::before { content:"○ "; }
+  pre.file { background:#12141c; border:1px solid var(--border); border-radius:8px; padding:14px;
+             font-size:.8rem; line-height:1.5; overflow:auto; max-height:56vh; white-space:pre-wrap; margin:0; }
+  pre.file .ph { color:var(--pend); font-style:italic; }
+  .fill { font-size:.78rem; color:var(--muted); margin:8px 0 0; }
+  .fill b { color:var(--accent2); font-weight:600; }
+  .hidden { display:none; }
+  .typing { color:var(--muted); font-style:italic; }
+  footer { color:var(--muted); font-size:.8rem; margin-top:26px; line-height:1.6; }
+  footer a { color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Work<span>Def</span> Builder</h1>
+  <p>Describe the work you want done — guided questions or a real conversation with Claude — and watch your work definition fill itself in on the right. Download it and hand it to any AI agent or human.</p>
+</header>
+<div class="modes">
+  <button class="mode on" id="modeGuided">Guided — no account needed</button>
+  <button class="mode" id="modeLLM">AI-powered — conversation (cloud or local)</button>
+</div>
+<div class="cols">
+  <div class="chat">
+    <div id="llmSetup" class="hidden">
+      <label for="provider">Provider</label>
+      <select id="provider">
+        <option value="ollama">Ollama — runs on your machine</option>
+        <option value="lmstudio">LM Studio — runs on your machine</option>
+        <option value="anthropic">Claude API (Anthropic cloud)</option>
+        <option value="custom">Custom OpenAI-compatible server</option>
+      </select>
+      <div id="rowBase"><label for="baseurl">Server URL</label>
+      <input type="text" id="baseurl" value="http://localhost:11434"></div>
+      <div id="rowKey" class="hidden"><label for="apikey">API key</label>
+      <input type="password" id="apikey" placeholder="sk-ant-…"></div>
+      <label for="model">Model</label>
+      <div class="modelrow">
+        <input type="text" id="model" list="modelList" value="">
+        <button class="skip" id="listModels" type="button" title="Fetch the model list from the server">List</button>
+      </div>
+      <datalist id="modelList"></datalist>
+      <div class="remember"><input type="checkbox" id="remember"> <span>remember these settings in this browser</span></div>
+      <p class="note" id="provNote"></p>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <textarea id="answer" placeholder="Type your answer…"></textarea>
+    <div class="btnrow">
+      <button class="send" id="send">Answer</button>
+      <button class="skip" id="skip">Skip</button>
+    </div>
+    <button class="dl" id="dl" disabled>⬇ Download WorkDef (.zip)</button>
+  </div>
+  <div class="preview">
+    <div class="tabs" id="tabs"></div>
+    <pre class="file" id="fileview"></pre>
+    <p class="fill" id="fillstate"></p>
+  </div>
+</div>
+<footer>
+  Built on the open <a href="https://github.com/agentdef/agentdef">AgentDef</a> / WorkDef specifications (spec v0.3). The package is agent-agnostic:
+  bind it to a concrete agent later, or hand it to a person as-is. Inside Claude apps, the <b>workdef-interviewer</b> skill runs this same interview with full tool access.
+</footer>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const PH = s => '((' + s + '))';
+let mode = 'guided';
+
+/* ================= shared: template, preview, zip ================= */
+
+const TEMPLATE_MIN = {
+'mission.md': [
+'# ((Mission title))','',
+'## Objective','', '((What must be achieved, 1-3 sentences — PENDING))','',
+'## Context','', '((Mission-specific context — PENDING))','',
+'## Deliverable','', '((What is handed over, to whom, in what format — PENDING))','',
+'## Constraints','', '((What must never happen — PENDING))','',
+'Confirm before proceeding:','', '- ((assumptions awaiting confirmation))','',
+'## Acceptance Criteria','', '- ((observable check — PENDING))',''
+].join('\n'),
+'manifest.yaml': [
+'name: ((mission-slug))','description: ((one-liner))','spec_version: "0.3"','kind: mission','',
+'tasks: []        # the ordered plan (path/depends_on/role/milestone)','',
+'roles: []        # one slot per distinct capability','',
+'inputs: []','outputs: []',''
+].join('\n')
+};
+
+const state = {
+  title:'', slug:'my-mission', desc:'', objective:'', context:'', cadence:'', deliverable:'',
+  acceptance:[], constraints:[], confirm:[], resources:'', risks:'', tasks:[], role:'executor',
+  answered:{}, done:false
+};
+let llmFiles = null;   // files map produced by Claude mode
+
+function currentFiles(){
+  if (mode === 'llm') return llmFiles || TEMPLATE_MIN;
+  return guidedFiles();
+}
+
+let curTab = 'mission.md';
+function render(){
+  const f = currentFiles();
+  const tabs = $('tabs'); tabs.innerHTML='';
+  Object.keys(f).forEach(name=>{
+    const b=document.createElement('span');
+    const pend=(f[name].match(/\(\(/g)||[]).length;
+    b.className='tab ' + (name===curTab?'on ':'') + (pend===0?'done':(f[name].includes('PENDING')?'todo':'part'));
+    b.textContent=name; b.onclick=()=>{curTab=name; render();};
+    tabs.appendChild(b);
+  });
+  if (!f[curTab]) curTab = Object.keys(f)[0];
+  $('fileview').innerHTML = (f[curTab]||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/\(\(([^)]*)\)\)/g,'<span class="ph">(($1))</span>');
+  const total=Object.values(f).join(''); const pend=(total.match(/PENDING/g)||[]).length;
+  $('fillstate').innerHTML = pend===0 ? '<b>Complete</b> — every section filled or consciously removed.'
+    : pend + ' section(s) still <b>pending</b> — keep answering, or download now and fill them later.';
+  $('dl').disabled = mode==='llm' ? !llmFiles
+    : !(state.objective || state.deliverable || state.context);
+}
+
+function say(text, who){ const d=document.createElement('div'); d.className='msg '+who;
+  d.textContent=text; $('msgs').appendChild(d); $('msgs').scrollTop=$('msgs').scrollHeight; return d; }
+
+/* ---- minimal ZIP writer (STORE method) ---- */
+const CRC_T = (()=>{ const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c; }
+  return t; })();
+function crc32(u8){ let c=0xFFFFFFFF;
+  for(let i=0;i<u8.length;i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c>>>8);
+  return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(fileMap, rootDir){
+  const enc=new TextEncoder(); const parts=[]; const central=[]; let offset=0;
+  const W = (b)=>{ const a=new Uint8Array(b); return {a, dv:new DataView(a.buffer)}; };
+  for (const [name, text] of Object.entries(fileMap)){
+    const fname = enc.encode(rootDir + '/' + name);
+    const data = enc.encode(text);
+    const crc = crc32(data);
+    const {a:lh, dv} = W(30);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true);
+    dv.setUint16(26,fname.length,true);
+    parts.push(lh,fname,data);
+    const {a:ch, dv:cv} = W(46);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,fname.length,true);
+    cv.setUint32(42,offset,true);
+    central.push(ch,fname);
+    offset += 30 + fname.length + data.length;
+  }
+  let cdSize=0; central.forEach(c=>cdSize+=c.length);
+  const {a:eocd, dv:ev} = W(22);
+  ev.setUint32(0,0x06054b50,true);
+  ev.setUint16(8,Object.keys(fileMap).length,true); ev.setUint16(10,Object.keys(fileMap).length,true);
+  ev.setUint32(12,cdSize,true); ev.setUint32(16,offset,true);
+  return new Blob([...parts, ...central, eocd], {type:'application/zip'});
+}
+function zipSlug(f){
+  const m = /^name:\s*([A-Za-z0-9-_]+)/m.exec(f['manifest.yaml']||'');
+  return (m && m[1] && !m[1].includes('((')) ? m[1] : (mode==='llm' ? 'workdef-package' : state.slug);
+}
+$('dl').onclick=()=>{
+  const f = currentFiles(); const slug = zipSlug(f);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(makeZip(f, slug));
+  a.download=slug + '-workdef.zip'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ================= guided (offline) mode ================= */
+
+const QUESTIONS = [
+  { key:'work', q:"What work do you want done or automated? Describe it as you'd tell a new assistant — what it is, roughly how it happens today.",
+    apply:a=>{ state.context=a.trim();
+      state.title = a.trim().split(/[.!?\n]/)[0].slice(0,80);
+      state.slug = state.title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+                   .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
+                   .split('-').slice(0,5).join('-') || 'my-mission';
+      state.desc = state.title; } },
+  { key:'deliverable', q:"When the work is done, what should exist, and who receives it? (e.g. 'a 2-page report emailed to me each Monday')",
+    apply:a=>{ state.deliverable=a.trim(); } },
+  { key:'objective', q:"In one or two sentences: what does success look like? Phrase it as the outcome, not the steps.",
+    apply:a=>{ state.objective=a.trim(); } },
+  { key:'cadence', q:"Is this one-off or recurring? What triggers it, and when is it due?",
+    apply:a=>{ state.cadence=a.trim(); } },
+  { key:'acceptance', q:"How will you know it was done WELL? Give observable checks, one per line (e.g. 'every claim has a link', 'under 2 pages').",
+    apply:a=>{ state.acceptance=a.split('\n').map(s=>s.trim()).filter(Boolean); } },
+  { key:'constraints', q:"What must never happen? And is there anything the worker should always confirm with you before acting? (one per line; start confirmation items with '?')",
+    apply:a=>{ a.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{
+      if (l.startsWith('?')) state.confirm.push(l.slice(1).trim()); else state.constraints.push(l); }); } },
+  { key:'resources', q:"What does the worker get to start with — files, accounts, documents, contacts, examples of past work?",
+    apply:a=>{ state.resources=a.trim(); } },
+  { key:'risks', q:"What usually goes wrong when a person does this today?",
+    apply:a=>{ state.risks=a.trim(); } },
+  { key:'tasks', q:"Last one — the plan. List the steps of the work in order, one per line. If you skip this, I'll derive a simple 3-step plan (gather → do → deliver).",
+    apply:a=>{ state.tasks=a.split('\n').map(s=>s.trim()).filter(Boolean); } },
+];
+let qi = 0;
+
+function taskSlug(t,i){ return String(i+1).padStart(2,'0') + '-' +
+  (t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-')
+   .replace(/^-+|-+$/g,'').slice(0,32) || 'step'); }
+function effTasks(){
+  if (state.tasks.length) return state.tasks;
+  if (state.done || state.answered.tasks) return ['Gather the inputs','Do the work','Deliver the result'];
+  return [];
+}
+function genMission(){
+  const L=[]; const p=s=>L.push(s);
+  p('# ' + (state.title || PH('Mission title'))); p('');
+  p('## Objective'); p('');
+  p(state.objective || (state.deliverable ? 'Deliver: ' + state.deliverable : PH('What must be achieved — PENDING'))); p('');
+  if (state.context || state.cadence) { p('## Context'); p('');
+    if (state.context) p(state.context);
+    if (state.cadence) p((state.context?'\n':'') + 'Cadence / trigger: ' + state.cadence); p(''); }
+  p('## Deliverable'); p(''); p(state.deliverable || PH('What is handed over, to whom, in what format — PENDING')); p('');
+  p('## Constraints'); p('');
+  (state.constraints.length ? state.constraints : [PH('what must never happen — PENDING')]).forEach(c=>p('- '+c)); p('');
+  p('Confirm before proceeding:'); p('');
+  (state.confirm.length ? state.confirm : ['Anything marked ' + PH('PENDING') + ' in this package.']).forEach(c=>p('- '+c)); p('');
+  if (state.resources) { p('## Resources'); p(''); p(state.resources); p(''); }
+  if (state.risks) { p('## Risks'); p(''); p(state.risks); p(''); }
+  p('## Acceptance Criteria'); p('');
+  (state.acceptance.length ? state.acceptance : [PH('observable check — PENDING')]).forEach(c=>p('- '+c));
+  return L.join('\n') + '\n';
+}
+function genManifest(){
+  const ts = effTasks();
+  const L = ['name: ' + state.slug,
+             'description: ' + (state.desc ? JSON.stringify(state.desc) : '""'),
+             'spec_version: "0.3"', 'kind: mission', ''];
+  if (ts.length) { L.push('tasks:');
+    ts.forEach((t,i)=>{ const f='tasks/'+taskSlug(t,i)+'.md';
+      L.push('  - path: ' + f);
+      if (i>0) L.push('    depends_on: [tasks/' + taskSlug(ts[i-1],i-1) + '.md]');
+      L.push('    role: ' + state.role);
+      if (i===ts.length-1) L.push('    milestone: true'); });
+    L.push('');
+  } else L.push('tasks: []      # the ordered plan appears here','');
+  L.push('roles:','  - name: ' + state.role,
+         '    description: Carries out this mission end to end.','');
+  L.push('outputs:','  - ' + (state.deliverable ? 'deliverable' : PH('output type')));
+  return L.join('\n') + '\n';
+}
+function genPlan(){
+  const ts = effTasks(); if (ts.length < 3) return null;
+  const L = ['# Plan of Action — ' + (state.title||state.slug), '',
+    'The structured plan is the manifest `tasks:` list; this narrative explains the sequence.',''];
+  ts.forEach((t,i)=>L.push('**Phase ' + (i+1) + '** (`tasks/' + taskSlug(t,i) + '.md`'
+    + (i>0?', after phase '+i:'') + (i===ts.length-1?', **milestone**':'') + '). ' + t + '.'));
+  return L.join('\n') + '\n';
+}
+function genTask(t,i,ts){
+  const L=['# ' + t, '', '## Objective', '', t + '.', ''];
+  L.push('## Inputs',''); L.push(i===0 ? '- The mission resources' + (state.resources?' (see mission.md)':'')
+                                        : '- The outputs of `' + taskSlug(ts[i-1],i-1) + '.md`'); L.push('');
+  L.push('## Outputs',''); L.push(i===ts.length-1 ? '- The final deliverable: ' + (state.deliverable||PH('deliverable'))
+                                                  : '- Working material for the next task');
+  return L.join('\n') + '\n';
+}
+function guidedFiles(){
+  const f = {'mission.md':genMission(), 'manifest.yaml':genManifest()};
+  const plan = genPlan(); if (plan) f['plan.md']=plan;
+  const ts = effTasks(); ts.forEach((t,i)=>{ f['tasks/'+taskSlug(t,i)+'.md']=genTask(t,i,ts); });
+  return f;
+}
+function ask(){
+  if (qi < QUESTIONS.length) say(QUESTIONS[qi].q, 'bot');
+  else { state.done=true;
+    say("That's everything. Review the files on the right — amber ((placeholders)) are still pending. Download the zip whenever you're ready; anything pending is listed under 'Confirm before proceeding' so nobody acts on a guess.", 'bot');
+    $('answer').disabled=true; $('send').disabled=true; $('skip').disabled=true; }
+  render();
+}
+function guidedHandle(skip){
+  if (qi >= QUESTIONS.length) return;
+  const a = $('answer').value;
+  if (!skip && !a.trim()) return;
+  say(skip ? '(skipped)' : a, 'user');
+  if (!skip){ QUESTIONS[qi].apply(a); state.answered[QUESTIONS[qi].key]=true; }
+  $('answer').value=''; qi++; ask();
+}
+
+/* ================= Claude-powered mode ================= */
+
+const SPEC_BRIEF = [
+"WorkDef v0.3 authoring contract (write ALL of these files, complete, every turn):",
+"- Standalone mission dir: mission.md (REQUIRED), manifest.yaml (REQUIRED), plan.md (optional prose plan, only with 3+ tasks), tasks/*.md.",
+"- Campaign dir (only when the user clearly has a durable client/program world that will receive MORE work later): campaign.md (## Objective required; optional ## Overview/## Scope/## Timeline), manifest.yaml with kind: campaign + missions: [missions/<slug>], context/*.md, stakeholders/*.md, sites/*.md, and nested missions/<slug>/ each a full mission dir. Nested missions must NOT contain context/stakeholders/sites/reference dirs and must not repeat campaign facts (reference them with ../../ paths).",
+"- mission.md H2 sections: ## Objective REQUIRED (1-3 sentences, outcome-phrased, never a task list). Optional: ## Context, ## Deliverable, ## Constraints, ## Resources, ## Risks, ## Rewards, ## Acceptance Criteria (observable checks), ## Examples. Under ## Constraints keep a 'Confirm before proceeding:' list with every assumption you made.",
+"- Task files tasks/*.md: ## Objective REQUIRED; optional ## Inputs / ## Steps / ## Outputs / ## Acceptance Criteria. Task N's Outputs feed task N+1's Inputs. 2-6 tasks.",
+"- manifest.yaml (mission): name (slug, required), description, spec_version: \"0.3\", kind: mission, tasks: list where each entry is either a path string or {path, depends_on: [declared task paths, acyclic], role: <declared role name>, milestone: true on the reviewable deliverable task}, roles: [{name, description}], inputs/outputs: free-form type names.",
+"- The tasks: list IS the plan of action: declarative order + dependencies only, never conditions/loops/retries.",
+"- Never name a specific agent, model, or platform in the work definition (it must stay executor-agnostic).",
+"- Mark anything not yet confirmed with ((...)) placeholders containing the word PENDING, and list it under 'Confirm before proceeding:'."
+].join('\n');
+
+const LLM_SYSTEM = [
+"You are the WorkDef Interviewer: you turn a user's fuzzy 'I want this done' into a precise, portable WorkDef package that any AI agent or human could execute. You behave like a good consultant on a scoping call.",
+"",
+"Method:",
+"1. HARVEST FIRST. Extract everything the user's message already gives you and fill the package with it immediately. Never ask about things they already said. If the first message describes the work fully, produce a complete package at once and only ask for corrections.",
+"2. Interview in the user's own language and register, assuming no technical background. At most 3 short questions per turn, always concrete, ideally with a proposed default. Stop asking as soon as the package is defensible: a thin correct mission beats an abandoned questionnaire.",
+"3. Decompose the work into 2-6 tasks yourself and propose the plan — ask only for corrections.",
+"4. Fill unknowns with clearly-marked assumptions: ((...PENDING...)) placeholders in the files plus a 'Confirm before proceeding:' list under ## Constraints.",
+"5. Write every file in the user's language.",
+"",
+SPEC_BRIEF,
+"",
+"RESPONSE FORMAT — every single reply must be exactly one JSON object, nothing before or after it:",
+'{"reply": "<what you say to the user: your questions, or what you filled in and why — plain text, their language>",',
+' "files": {"<relative path>": "<full file content>", ...},',
+' "done": <true when the user confirms they are satisfied, else false>}',
+"The files object must always contain the COMPLETE current package (every file, full content), starting from your very first reply. Update it every turn as answers arrive so the user watches it fill in."
+].join('\n');
+
+let llmHistory = [];
+let llmBusy = false;
+
+function parseLLM(text){
+  let t = text.trim();
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) t = fence[1].trim();
+  const start = t.indexOf('{');
+  if (start < 0) throw new Error('no JSON found');
+  const obj = JSON.parse(t.slice(start, t.lastIndexOf('}')+1));
+  if (typeof obj.reply !== 'string' || typeof obj.files !== 'object' || obj.files === null)
+    throw new Error('missing reply/files');
+  return obj;
+}
+
+const PROVIDERS = {
+  ollama:    { base:'http://localhost:11434', needsKey:false, showBase:true, model:'llama3.1',
+    note:'Everything stays on your machine. Start the server so the browser can reach it: OLLAMA_ORIGINS=* ollama serve (set the variable and restart the Ollama app/service). Then click List to pick a model you have pulled.' },
+  lmstudio:  { base:'http://localhost:1234', needsKey:false, showBase:true, model:'',
+    note:'Everything stays on your machine. In LM Studio open Developer → Start Server, and enable CORS in the server settings. Then click List to pick the loaded model.' },
+  anthropic: { base:'https://api.anthropic.com', needsKey:true, showBase:false, model:'claude-sonnet-5',
+    note:'Your key and conversation go directly from your browser to api.anthropic.com — this page has no server. Usage is billed to your Anthropic account.' },
+  custom:    { base:'http://localhost:8080', needsKey:false, showBase:true, model:'',
+    note:'Any server exposing an OpenAI-compatible /v1/chat/completions endpoint (llama.cpp server, vLLM, LocalAI…). The server must allow browser (CORS) requests.' }
+};
+
+function setProvider(p, keepFields){
+  const cfg = PROVIDERS[p];
+  if (!keepFields){ $('baseurl').value = cfg.base; $('model').value = cfg.model; $('modelList').innerHTML=''; }
+  $('rowBase').classList.toggle('hidden', !cfg.showBase);
+  $('rowKey').classList.toggle('hidden', !cfg.needsKey);
+  $('provNote').textContent = cfg.note;
+}
+
+function apiBase(){
+  const cfg = PROVIDERS[$('provider').value];
+  return ($('baseurl').value.trim() || cfg.base).replace(/\/+$/,'');
+}
+
+async function listModels(){
+  const prov = $('provider').value; const key = $('apikey').value.trim();
+  $('listModels').textContent = '…';
+  try {
+    let ids = [];
+    if (prov === 'anthropic'){
+      const r = await fetch('https://api.anthropic.com/v1/models', { headers:{
+        'x-api-key':key, 'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true' }});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      ids = (await r.json()).data.map(m=>m.id);
+    } else {
+      const h = key ? {Authorization:'Bearer ' + key} : {};
+      const r = await fetch(apiBase() + '/v1/models', { headers:h });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      ids = (await r.json()).data.map(m=>m.id);
+    }
+    $('modelList').innerHTML = ids.map(i=>'<option value="' + i.replace(/"/g,'&quot;') + '">').join('');
+    if (ids.length && !$('model').value) $('model').value = ids[0];
+    say('Models available: ' + (ids.slice(0,12).join(', ') || 'none') + (ids.length>12 ? ' …' : ''), 'bot');
+  } catch (e){
+    say('Could not list models: ' + e.message + ' — is the server running and reachable from the browser (CORS)?', 'bot err');
+  } finally { $('listModels').textContent = 'List'; }
+}
+
+function saveSettings(){
+  if (!$('remember').checked) return;
+  try { localStorage.setItem('workdef_llm', JSON.stringify({
+    provider:$('provider').value, base:$('baseurl').value,
+    model:$('model').value, key:$('apikey').value })); } catch(e){}
+}
+function loadSettings(){
+  try {
+    const j = JSON.parse(localStorage.getItem('workdef_llm') || 'null');
+    if (!j) return false;
+    $('provider').value = j.provider || 'ollama';
+    setProvider($('provider').value, true);
+    $('baseurl').value = j.base || PROVIDERS[$('provider').value].base;
+    $('model').value = j.model || '';
+    $('apikey').value = j.key || '';
+    $('remember').checked = true;
+    return true;
+  } catch(e){ return false; }
+}
+
+async function callAnthropic(key, model){
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{ 'content-type':'application/json', 'x-api-key':key,
+              'anthropic-version':'2023-06-01',
+              'anthropic-dangerous-direct-browser-access':'true' },
+    body: JSON.stringify({ model, max_tokens: 8192, system: LLM_SYSTEM,
+      messages: [...llmHistory, {role:'assistant', content:'{"reply":'}] })
+  });
+  if (!resp.ok){
+    const e = await resp.json().catch(()=>({}));
+    throw new Error((e.error && e.error.message) || ('HTTP ' + resp.status));
+  }
+  const data = await resp.json();
+  return '{"reply":' + data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+
+async function callOpenAICompat(key, model, strictJson){
+  const body = { model, stream:false, temperature:0.3,
+    messages: [{role:'system', content:LLM_SYSTEM}, ...llmHistory] };
+  if (strictJson) body.response_format = { type:'json_object' };
+  const headers = { 'content-type':'application/json' };
+  if (key) headers.Authorization = 'Bearer ' + key;
+  const resp = await fetch(apiBase() + '/v1/chat/completions', { method:'POST', headers, body: JSON.stringify(body) });
+  if (!resp.ok){
+    if (strictJson && (resp.status === 400 || resp.status === 422))
+      return callOpenAICompat(key, model, false);   // older servers reject response_format
+    const e = await resp.json().catch(()=>({}));
+    throw new Error((e.error && (e.error.message || e.error)) || ('HTTP ' + resp.status));
+  }
+  const data = await resp.json();
+  return data.choices[0].message.content || '';
+}
+
+async function llmSend(){
+  if (llmBusy) return;
+  const prov = $('provider').value; const cfg = PROVIDERS[prov];
+  const key = $('apikey').value.trim();
+  const model = $('model').value.trim() || cfg.model;
+  if (cfg.needsKey && !key){ say('Please paste your API key above first.', 'bot err'); return; }
+  if (!model){ say('Please choose a model (click List to see what the server offers).', 'bot err'); return; }
+  const text = $('answer').value.trim();
+  if (!text) return;
+  saveSettings();
+  say(text, 'user'); $('answer').value='';
+  llmHistory.push({role:'user', content:text});
+  const typing = say('Thinking…', 'bot typing');
+  llmBusy = true; $('send').disabled = true;
+  try {
+    const raw = prov === 'anthropic' ? await callAnthropic(key, model)
+                                     : await callOpenAICompat(key, model, true);
+    let obj;
+    try { obj = parseLLM(raw); }
+    catch (pe){
+      // model answered but not in protocol — show its text, keep files as they were
+      llmHistory.push({role:'assistant', content: raw});
+      typing.remove();
+      say(raw.slice(0, 1500), 'bot');
+      say('(That reply did not include a package update — the files on the right are unchanged. You can just keep talking.)', 'bot err');
+      return;
+    }
+    llmHistory.push({role:'assistant', content: raw});
+    llmFiles = obj.files;
+    typing.remove();
+    say(obj.reply, 'bot');
+    if (obj.done) say('The definition is marked complete — download the zip whenever you like. You can keep chatting to adjust it.', 'bot');
+  } catch (err){
+    typing.remove();
+    llmHistory.pop();
+    const local = prov !== 'anthropic';
+    say('Error: ' + err.message + (String(err.message).includes('Failed to fetch')
+        ? (local ? ' — is the local server running, and does it allow browser requests? (Ollama: OLLAMA_ORIGINS=* · LM Studio: enable CORS)'
+                 : ' — check the key and that your network allows requests to api.anthropic.com.') : ''), 'bot err');
+  } finally {
+    llmBusy = false; $('send').disabled = false; render();
+  }
+}
+
+/* ================= mode switching & wiring ================= */
+
+function setMode(m){
+  mode = m;
+  $('modeGuided').classList.toggle('on', m==='guided');
+  $('modeLLM').classList.toggle('on', m==='llm');
+  $('llmSetup').classList.toggle('hidden', m!=='llm');
+  $('skip').classList.toggle('hidden', m!=='llm' ? false : true);
+  $('msgs').innerHTML='';
+  $('answer').disabled=false; $('send').disabled=false; $('skip').disabled=false;
+  $('send').textContent = m==='llm' ? 'Send' : 'Answer';
+  if (m==='guided'){
+    qi = 0;
+    say("Hi! I'll help you define a piece of work so that any AI agent (or person) can execute it. The empty definition is on the right — watch it fill in as you answer. You can skip any question.", 'bot');
+    ask();
+  } else {
+    if (!loadSettings()) setProvider($('provider').value);
+    say("Tell me about the work you want done or automated — in any language, as much or as little detail as you like. I'll draft the definition on the right from your very first message and only ask what's missing.", 'bot');
+    render();
+  }
+}
+$('modeGuided').onclick=()=>setMode('guided');
+$('modeLLM').onclick=()=>setMode('llm');
+$('provider').addEventListener('change', ()=>setProvider($('provider').value));
+$('listModels').onclick=()=>listModels();
+$('send').onclick=()=>{ mode==='llm' ? llmSend() : guidedHandle(false); };
+$('skip').onclick=()=>{ if (mode==='guided') guidedHandle(true); };
+$('answer').addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)) $('send').click(); });
+
+setMode('guided');
+</script>
+</body>
+</html>

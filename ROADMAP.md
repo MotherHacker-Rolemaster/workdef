@@ -6,10 +6,13 @@ Mirrors the maturation path that took UADF research to the published AgentDef sp
 
 - [x] Ontology decision: Campaign / Mission / Task canonical; Roles→bindings
 - [x] SPEC.md v0.1 draft: package layout, canonical components, validation rules
-- [x] Starter template
+- [x] SPEC.md v0.2: campaign as context container (adventure-module model — world before missions), context inheritance, anti-duplication rule
+- [x] SPEC.md v0.3: plan of action — enriched manifest `tasks:` (depends_on/role/milestone, source of truth) + optional `plan.md` narrative; canonical task sections (`## Objective` required); validation rules 10-14
+- [x] Starter templates (mission + campaign)
 - [x] First real example (weekly-twitter-links-report, bound to AgentDef twitter-news-analyst)
+- [x] Campaign-level worked example (partner-intelligence-campaign: context/, stakeholders/, sites/, reference/ + nested mission)
 - [ ] Model 2-3 more real missions from AI-ROLEMASTER to pressure-test the shape
-- [ ] Campaign-level worked example (Rolemaster campaign cadence in `framework/`)
+- [ ] Rolemaster framework/ example (XP, difficulty ratings, campaign cadence in game terms)
 
 ## Phase 1 — Validation
 
