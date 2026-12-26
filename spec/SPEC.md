@@ -292,7 +292,7 @@ Design invariants:
 
 | Code | Rule | Meaning |
 |---|---|---|
-| `missing-mission-md` | 1 | `mission.md` does not exist |
+| `missing-mission-md` | 1 | `mission.md` does not exist in a package that is not `kind: campaign` |
 | `missing-campaign-md` | 1 | `campaign.md` does not exist in a package of `kind: campaign` |
 | `missing-objective` | 1 | The root definition file has no Objective section in readable text |
 | `missing-manifest` | 2 | `manifest.yaml` does not exist |
@@ -303,11 +303,11 @@ Design invariants:
 | `reference-escapes-root` | 5 | A reference of the manifest is absolute, uses `..` where it is not permitted, or leaves the outermost package root |
 | `schema-violation` | 6 | A manifest field does not have its declared type |
 | `unsupported-spec-version` | 7 | `spec_version` is not a known version |
-| `invalid-mission` | 8 | An entry of `missions:` of a campaign is not a directory under `missions/`, is a campaign, or is not a valid mission |
+| `invalid-mission` | 8 | A non-empty string in `missions:` of a campaign names no directory under `missions/`, names a campaign, or names a mission that is not valid |
 | `duplicated-campaign-context` | 9 | A nested mission contains `context/`, `stakeholders/`, `sites/` or `reference/` |
 | `invalid-task-entry` | 10 | A `tasks:` entry, or one of its keys, does not have the declared shape |
 | `unknown-dependency` | 11 | `depends_on` names a task path that `tasks:` does not declare |
 | `dependency-cycle` | 11 | The task dependencies form a cycle |
 | `undeclared-role` | 12 | A task `role` matches no role `name` under `roles:` |
 | `missing-task-objective` | 13 | A listed task file has no Objective section in readable text |
-| `empty-plan` | 14 | `plan.md` is empty, or cannot be read |
+| `empty-plan` | 14 | `plan.md` is empty, or cannot be opened |

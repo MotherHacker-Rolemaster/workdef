@@ -44,23 +44,25 @@ manifest (§4.3), campaign context provided to whoever executes (§3.3). Referen
 "Unambiguous" is about the frozen text. "With I*n*" means that the text leaves a convention open and
 the interpretation below settles it. The codes are those of Appendix A of `SPEC.md`. A code that exists in
 AgentDef keeps its name and meaning.
+The references to I8-I18 in the table were added after the freeze. I8 skips every rule that needs the manifest
+and is cited for rules 1 and 2 only.
 
 | Rule | Unambiguous | Testable | Error codes |
 |---|---|---|---|
-| 1 | with I1, I2 | yes | `missing-mission-md`, `missing-campaign-md`, `missing-objective` |
-| 2 | with I2 | yes | `missing-manifest`, `invalid-yaml`, `missing-name` |
+| 1 | with I1, I2, I8, I11, I14 | yes | `missing-mission-md`, `missing-campaign-md`, `missing-objective` |
+| 2 | with I2, I8, I11, I14 | yes | `missing-manifest`, `invalid-yaml`, `missing-name` |
 | 3 | with I3 | yes | `invalid-kind` |
-| 4 | with I5 | yes | `missing-reference` |
-| 5 | with I5 | yes | `reference-escapes-root` |
-| 6 | with I3 | yes | `schema-violation` |
+| 4 | with I5, I9, I12 | yes | `missing-reference` |
+| 5 | with I5, I9, I12, I13, I14 | yes | `reference-escapes-root` |
+| 6 | with I3, I12, I16 | yes | `schema-violation` |
 | 7 | with I3, I4 | yes | `unsupported-spec-version` |
-| 8 | with I6 | yes | `invalid-mission` |
-| 9 | yes | yes | `duplicated-campaign-context` |
-| 10 | with I2, I3 | yes | `invalid-task-entry` |
-| 11 | with I5, I7 | yes | `unknown-dependency`, `dependency-cycle` |
-| 12 | yes | yes | `undeclared-role` |
-| 13 | with I1, I2 | yes | `missing-task-objective` |
-| 14 | with I2 | yes | `empty-plan` |
+| 8 | with I6, I10, I12, I14, I15 | yes | `invalid-mission` |
+| 9 | with I13, I14 | yes | `duplicated-campaign-context` |
+| 10 | with I2, I3, I12, I15 | yes | `invalid-task-entry` |
+| 11 | with I5, I7, I15, I16 | yes | `unknown-dependency`, `dependency-cycle` |
+| 12 | with I15, I16 | yes | `undeclared-role` |
+| 13 | with I1, I2, I15, I17 | yes | `missing-task-objective` |
+| 14 | with I2, I14, I15, I18 | yes | `empty-plan` |
 
 ## Interpretations
 
@@ -94,24 +96,26 @@ what the validator of this repository does. They change no rule text.
   cannot be read (I8): `invalid-yaml`, rule 2. With no readable manifest and neither root file, rule 1 gives
   `missing-mission-md`.
 - **I12. Entries that name nothing.** A `missions` entry that is not a non-empty string names no mission:
-  `missing-reference` only, no `invalid-mission`. A malformed `tasks` entry is not a reference: rules 4 and 5
-  ignore it and rule 10 reports it, so in a `"0.1"` or `"0.2"` package no rule does. A list field that is not a
-  list is reported by rule 6 only, except `roles` (I16).
+  `missing-reference` only, no `invalid-mission`. A `tasks` entry with no non-empty string path, as the
+  entry itself or as its `path`, is not a reference: rules 4 and 5 ignore it and rule 10 reports it, so in a
+  `"0.1"` or `"0.2"` package no rule does. An entry with a good path and another key wrong is still a reference.
+  A list field that is not a list is reported by rule 6 only, except `roles` (I16).
 - **I13. Nesting.** "Nested" (§3.3) is decided from the real location of the directory, and the package root of a
   nested mission is that of the outermost campaign. A `..` reference of a nested mission that leaves that campaign
   and enters it again by its exact name is inside: containment looks at where the path ends.
 - **I14. Names.** The case-sensitive comparison of I5 also holds for the names of the root files, `manifest.yaml`,
-  `plan.md` and the directories of rule 9.
+  `plan.md`, `missions/` and the directories of rule 9.
 - **I15. Rules 10-14.** They run on a campaign too, if the content is there. Each manifest is looked at with its
   own `spec_version`, also that of a listed mission. With an unreadable manifest they do not run. Rules 11-13
-  ignore what rule 10 rejects.
+  ignore an entry with no path and any key that rule 10 rejects; the rest of the entry is still checked.
 - **I16. Dependencies and roles.** Rule 11 reports one cycle for each manifest, also if there are more. Rule 12
   takes the names of the `roles` entries that are mappings with a string `name`. If `roles` is not a list, a task
   role gives `undeclared-role` besides the `schema-violation` of rule 6.
 - **I17. Task files.** A task file that is not UTF-8 gives `missing-task-objective`; a BOM is accepted. A file that
-  rule 4 or 5 reports is not read by rule 13, and one listed twice gives one error.
+  rule 4 or 5 reports is not read by rule 13, and for one listed twice rule 13 gives one error.
 - **I18. The plan file.** `plan.md` is an exception to I8: one that is not UTF-8 gives no error, it is not empty.
-  One with only a BOM is empty. A directory with that name is not the file.
+  One with only a BOM is empty. One that cannot be opened gives `empty-plan`. A directory with that name is not
+  the file.
 
 One defect may break several rules: a missing mission breaks 4 and 8, and any defect of a listed
 mission also breaks rule 8 of its campaign. A validator may report all of them; a conformance case expects the code of the rule it is written for.
