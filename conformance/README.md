@@ -6,7 +6,7 @@ A corpus of valid and invalid packages for the validation rules of `spec/SPEC.md
 - `valid/` holds packages that MUST pass. Their `rule` and `code` are null.
 - `invalid/` holds packages that MUST fail, named `ruleNN-<name>`. A validator MUST report `code`, the error of `rule`.
 
-Every rule and every error code has at least one invalid case. The codes are the ones proposed in `spec/REVIEW-0.3.md`.
+Every rule and every error code has at least one invalid case. The codes are those of Appendix A of `spec/SPEC.md`.
 
 Each invalid case has one defect. A validator may report other errors that follow from it, and the case expects the code of the rule it is written for. This happens in `rule09-duplicated-campaign-context`: a nested mission is validated from its campaign, so the campaign also gives `invalid-mission` (rule 8).
 

@@ -258,7 +258,7 @@ Unconstrained by this spec. Framework-specific mechanics (e.g. Rolemaster XP, di
 13. Every task file referenced from the manifest is non-empty and contains an H2 `## Objective` section (H1 fallback permitted).
 14. `plan.md`, if present, is non-empty. Validators check nothing further — consistency between `plan.md` and the manifest is normative (§4.3) but not machine-checked.
 
-Rules 10-14 apply from `spec_version` `"0.3"`; packages declaring `"0.1"`/`"0.2"` are validated without them. A manifest with no `spec_version` is validated with them. Error codes, a conformance corpus, and importer/adapter contracts are planned — see ROADMAP.
+Rules 10-14 apply from `spec_version` `"0.3"`; packages declaring `"0.1"`/`"0.2"` are validated without them. A manifest with no `spec_version` is validated with them. Error codes are in Appendix A, the conformance corpus is in `conformance/`, and importer/adapter contracts are planned — see ROADMAP.
 
 # 6. Relationship to AgentDef
 
@@ -287,3 +287,27 @@ Design invariants:
 4. **Deltas over copies** — variants state only differences.
 5. **Declarations over resolution** — validators check shape, never execute work or resolve bindings; plans declare order, never orchestrate execution.
 6. **Progressive formality** — the smallest valid mission is two files; a campaign grows sections only as its world demands.
+
+# Appendix A - Error codes
+
+| Code | Rule | Meaning |
+|---|---|---|
+| `missing-mission-md` | 1 | `mission.md` does not exist |
+| `missing-campaign-md` | 1 | `campaign.md` does not exist in a package of `kind: campaign` |
+| `missing-objective` | 1 | The root definition file has no Objective section in readable text |
+| `missing-manifest` | 2 | `manifest.yaml` does not exist |
+| `invalid-yaml` | 2 | `manifest.yaml` cannot be read as YAML, or is not a mapping |
+| `missing-name` | 2 | The manifest has no non-empty string `name` |
+| `invalid-kind` | 3 | `kind` is not `mission` or `campaign` |
+| `missing-reference` | 4 | A reference of the manifest names no existing file (directory, for `missions`), or an entry of `bindings`, `variants` or `missions` is not a non-empty string |
+| `reference-escapes-root` | 5 | A reference of the manifest is absolute, uses `..` where it is not permitted, or leaves the outermost package root |
+| `schema-violation` | 6 | A manifest field does not have its declared type |
+| `unsupported-spec-version` | 7 | `spec_version` is not a known version |
+| `invalid-mission` | 8 | An entry of `missions:` of a campaign is not a directory under `missions/`, is a campaign, or is not a valid mission |
+| `duplicated-campaign-context` | 9 | A nested mission contains `context/`, `stakeholders/`, `sites/` or `reference/` |
+| `invalid-task-entry` | 10 | A `tasks:` entry, or one of its keys, does not have the declared shape |
+| `unknown-dependency` | 11 | `depends_on` names a task path that `tasks:` does not declare |
+| `dependency-cycle` | 11 | The task dependencies form a cycle |
+| `undeclared-role` | 12 | A task `role` matches no role `name` under `roles:` |
+| `missing-task-objective` | 13 | A listed task file has no Objective section in readable text |
+| `empty-plan` | 14 | `plan.md` is empty, or cannot be read |

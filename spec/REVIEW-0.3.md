@@ -42,10 +42,10 @@ manifest (§4.3), campaign context provided to whoever executes (§3.3). Referen
 ## Rules
 
 "Unambiguous" is about the frozen text. "With I*n*" means that the text leaves a convention open and
-the interpretation below settles it. Codes are proposed; task 1.6 of the project plan fixes them in
-an appendix of `SPEC.md`. A code that exists in AgentDef keeps its name and meaning.
+the interpretation below settles it. The codes are those of Appendix A of `SPEC.md`. A code that exists in
+AgentDef keeps its name and meaning.
 
-| Rule | Unambiguous | Testable | Error codes proposed |
+| Rule | Unambiguous | Testable | Error codes |
 |---|---|---|---|
 | 1 | with I1, I2 | yes | `missing-mission-md`, `missing-campaign-md`, `missing-objective` |
 | 2 | with I2 | yes | `missing-manifest`, `invalid-yaml`, `missing-name` |
@@ -63,6 +63,9 @@ an appendix of `SPEC.md`. A code that exists in AgentDef keeps its name and mean
 | 14 | with I2 | yes | `empty-plan` |
 
 ## Interpretations
+
+I1-I7 are of the review. I8-I10 were added on 2026-12-26, after the freeze, and I11-I18 on 2026-12-27, from
+what the validator of this repository does. They change no rule text.
 
 - **I1. Headings.** The Objective section is a level-1 or level-2 heading (`#` or `##`) whose text is exactly
   `Objective`, in any case, outside code fences.
@@ -87,6 +90,28 @@ an appendix of `SPEC.md`. A code that exists in AgentDef keeps its name and mean
   reference that breaks rule 5 is not looked up on disk by rule 4.
 - **I10. Errors of a listed mission.** Rule 8 gives one `invalid-mission` per failing mission, plus the errors
   found inside it with their own codes and the path of the mission in the message.
+- **I11. Manifest that is not a mapping.** A manifest that parses but is empty or not a mapping counts as one that
+  cannot be read (I8): `invalid-yaml`, rule 2. With no readable manifest and neither root file, rule 1 gives
+  `missing-mission-md`.
+- **I12. Entries that name nothing.** A `missions` entry that is not a non-empty string names no mission:
+  `missing-reference` only, no `invalid-mission`. A malformed `tasks` entry is not a reference: rules 4 and 5
+  ignore it and rule 10 reports it, so in a `"0.1"` or `"0.2"` package no rule does. A list field that is not a
+  list is reported by rule 6 only, except `roles` (I16).
+- **I13. Nesting.** "Nested" (§3.3) is decided from the real location of the directory, and the package root of a
+  nested mission is that of the outermost campaign. A `..` reference of a nested mission that leaves that campaign
+  and enters it again by its exact name is inside: containment looks at where the path ends.
+- **I14. Names.** The case-sensitive comparison of I5 also holds for the names of the root files, `manifest.yaml`,
+  `plan.md` and the directories of rule 9.
+- **I15. Rules 10-14.** They run on a campaign too, if the content is there. Each manifest is looked at with its
+  own `spec_version`, also that of a listed mission. With an unreadable manifest they do not run. Rules 11-13
+  ignore what rule 10 rejects.
+- **I16. Dependencies and roles.** Rule 11 reports one cycle for each manifest, also if there are more. Rule 12
+  takes the names of the `roles` entries that are mappings with a string `name`. If `roles` is not a list, a task
+  role gives `undeclared-role` besides the `schema-violation` of rule 6.
+- **I17. Task files.** A task file that is not UTF-8 gives `missing-task-objective`; a BOM is accepted. A file that
+  rule 4 or 5 reports is not read by rule 13, and one listed twice gives one error.
+- **I18. The plan file.** `plan.md` is an exception to I8: one that is not UTF-8 gives no error, it is not empty.
+  One with only a BOM is empty. A directory with that name is not the file.
 
 One defect may break several rules: a missing mission breaks 4 and 8, and any defect of a listed
 mission also breaks rule 8 of its campaign. A validator may report all of them; a conformance case expects the code of the rule it is written for.
@@ -101,7 +126,7 @@ into campaign context that §4.5 mentions, for which there is no dedicated field
 ## Evidence
 
 A throwaway validator, written from the text of §5 and not kept in this repository, was run on
-2026-12-26 with the frozen text and the interpretations above:
+2026-12-26 with the frozen text and interpretations I1-I7:
 
 - 7 of 7 packages pass: the example campaign and its mission, the two templates,
   `conformance/valid/minimal`, and one more campaign with its mission from outside this repository.
