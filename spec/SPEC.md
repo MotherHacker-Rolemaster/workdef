@@ -2,7 +2,7 @@
 
 ## A framework-agnostic specification for defining work given to AI agents
 
-Version: 0.3.0 — July 2026 (Draft)
+Version: 0.3.0 — frozen 2026-12-26
 
 Spec versions are independent of tooling versions.
 
@@ -93,6 +93,8 @@ my-mission/
 ## 3.3 Context inheritance
 
 A mission nested inside a campaign **implicitly inherits the campaign's entire context** — `campaign.md`, `context/`, `stakeholders/`, `sites/`, `reference/`. Missions MUST NOT duplicate campaign context; they state only what is mission-specific.
+
+A mission is **nested** when it lies inside the `missions/` directory of a campaign, that is, of a directory whose manifest declares `kind: campaign`. This holds also when the mission is validated from its own directory.
 
 Consequences:
 
@@ -239,16 +241,16 @@ The `agentdef:` scheme references an AgentDef package by manifest name. Other sc
 
 Unconstrained by this spec. Framework-specific mechanics (e.g. Rolemaster XP, difficulty ratings, campaign cadence, encounter tables in game terms) live here.
 
-# 5. Validation rules (draft)
+# 5. Validation rules
 
 1. The root definition file exists, is non-empty, and contains an H2 `## Objective` section (H1 fallback permitted): `campaign.md` for `kind: campaign`, `mission.md` otherwise.
 2. `manifest.yaml` exists, parses as YAML, is a mapping, and has a non-empty string `name`.
 3. `kind`, if present, is `mission` or `campaign`.
 4. Every file referenced from the manifest (`tasks` — string form or object `path` — `bindings`, `variants`, `missions`) exists.
-5. All references resolve within the **outermost package root**: no absolute paths; upward paths (`..`) are permitted only for a nested mission referencing its enclosing campaign, and MUST NOT escape the campaign root. For standalone packages, no `..` at all.
+5. All references made from the manifest (the fields of rule 4) resolve within the **outermost package root**: no absolute paths; upward paths (`..`) are permitted only for a nested mission referencing its enclosing campaign, and MUST NOT escape the campaign root. For standalone packages, no `..` at all.
 6. Manifest fields have the declared types (`name`/`description` strings; `tasks`/`roles`/`bindings`/`variants`/`missions`/`inputs`/`outputs` lists).
 7. `spec_version`, if present, is a known version (`"0.1"`, `"0.2"`, `"0.3"`).
-8. For campaigns: every entry in `missions:` resolves to a directory that itself satisfies rules 1-7 as a mission.
+8. For campaigns: every entry in `missions:` resolves to a directory that itself satisfies, as a mission, every rule that applies to it (1-7 and 9-14).
 9. A nested mission MUST NOT contain `context/`, `stakeholders/`, `sites/`, or `reference/` directories — that content belongs to the campaign (anti-duplication rule).
 10. Each `tasks:` entry is a string or a mapping with a non-empty string `path`; `depends_on`, if present, is a list of strings; `role`, if present, is a string; `milestone`, if present, is a boolean.
 11. Every `depends_on` entry references a task path declared in the same `tasks:` list, and the dependency graph is acyclic.
@@ -256,7 +258,7 @@ Unconstrained by this spec. Framework-specific mechanics (e.g. Rolemaster XP, di
 13. Every task file referenced from the manifest is non-empty and contains an H2 `## Objective` section (H1 fallback permitted).
 14. `plan.md`, if present, is non-empty. Validators check nothing further — consistency between `plan.md` and the manifest is normative (§4.3) but not machine-checked.
 
-Rules 10-14 apply from `spec_version` `"0.3"`; packages declaring `"0.1"`/`"0.2"` are validated without them. Error codes, a conformance corpus, and importer/adapter contracts are planned — see ROADMAP.
+Rules 10-14 apply from `spec_version` `"0.3"`; packages declaring `"0.1"`/`"0.2"` are validated without them. A manifest with no `spec_version` is validated with them. Error codes, a conformance corpus, and importer/adapter contracts are planned — see ROADMAP.
 
 # 6. Relationship to AgentDef
 
