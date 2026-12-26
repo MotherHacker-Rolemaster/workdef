@@ -37,3 +37,14 @@ def rule(number: int) -> rules.Registered:
 
 def codes(number: int, root: Path) -> list[str]:
     return [error.code for error in rule(number)(root)]
+
+
+# Rules 10-14 and `spec_version` (I3, I4): the manifest lines for which they run and do not run.
+PLAN_RULES_APPLY = ('spec_version: "0.3"\n', "spec_version: 0.3\n", "")
+PLAN_RULES_DO_NOT_APPLY = (
+    'spec_version: "0.1"\n',
+    'spec_version: "0.2"\n',
+    "spec_version: 0.2\n",
+    'spec_version: "9"\n',
+    "spec_version:\n",
+)

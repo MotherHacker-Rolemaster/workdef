@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from workdef import rules
+from workdef.cli import main
 from workdef.validator import validate
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ PACKAGES = sorted(
 
 
 def test_numbers_and_codes_are_those_of_the_review():
-    assert {entry.number: set(entry.codes) for entry in rules.RULES if entry.number <= 9} == {
+    assert {entry.number: set(entry.codes) for entry in rules.RULES} == {
         1: {"missing-mission-md", "missing-campaign-md", "missing-objective"},
         2: {"missing-manifest", "invalid-yaml", "missing-name"},
         3: {"invalid-kind"},
@@ -26,8 +27,13 @@ def test_numbers_and_codes_are_those_of_the_review():
         7: {"unsupported-spec-version"},
         8: {"invalid-mission"},
         9: {"duplicated-campaign-context"},
+        10: {"invalid-task-entry"},
+        11: {"unknown-dependency", "dependency-cycle"},
+        12: {"undeclared-role"},
+        13: {"missing-task-objective"},
+        14: {"empty-plan"},
     }
-    assert [entry.number for entry in rules.RULES] == sorted({entry.number for entry in rules.RULES})
+    assert [entry.number for entry in rules.RULES] == list(range(1, rules.SPEC_RULE_COUNT + 1))
 
 
 def test_a_code_that_the_rule_does_not_declare_is_refused(tmp_path):
@@ -50,3 +56,9 @@ def test_the_repository_has_packages():
 @pytest.mark.parametrize("package", PACKAGES, ids=lambda path: path.name)
 def test_package_of_the_repository_has_no_errors(package):
     assert validate(package).errors == ()
+
+
+@pytest.mark.parametrize("package", PACKAGES, ids=lambda path: path.name)
+def test_package_of_the_repository_is_a_pass(package, capsys):
+    assert main(["validate", str(package)]) == 0
+    assert capsys.readouterr().out == f"{package}: PASS\n"

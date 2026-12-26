@@ -2,7 +2,7 @@
 
 Each rule is a function that takes the package directory and returns the coded errors it found.
 `RULES` registers each one with its number and its codes. The interpretations I1-I10 that the
-functions follow are in `spec/REVIEW-0.3.md`. Rules 10-14 are not implemented yet.
+functions follow are in `spec/REVIEW-0.3.md`. Rules 10-14 apply from `spec_version` 0.3 (I4).
 """
 
 from __future__ import annotations
@@ -223,6 +223,91 @@ def _lookup(base: Path, reference: str) -> Path | None:
     return current
 
 
+# --- Tasks and versions ---------------------------------------------------------------------
+
+
+def _plan_manifest(root: Path) -> dict | None:
+    """The manifest, if it can be read and its `spec_version` has rules 10-14 (I3, I4, I8)."""
+    data = _manifest(root)
+    if data is None:
+        return None
+    version = data.get("spec_version", "0.3")
+    return data if isinstance(version, (str, float)) and str(version) == "0.3" else None
+
+
+@dataclass(frozen=True)
+class _Task:
+    """What rules 11-13 read of a `tasks` entry. A key that rule 10 rejects is left empty."""
+
+    path: str
+    depends_on: tuple[str, ...] = ()
+    role: str | None = None
+
+
+def _parse_task(entry: object) -> tuple[_Task | None, list[str]]:
+    """A `tasks` entry as rules 11-13 read it, or None, and what rule 10 rejects in it."""
+    if _is_text(entry):
+        return _Task(entry), []
+    if not isinstance(entry, dict):
+        return None, [f"{_show(entry)} is not a non-empty string or a mapping"]
+    problems = []
+    path = entry.get("path")
+    if not _is_text(path):
+        problems.append("no non-empty string `path`")
+    depends_on = entry.get("depends_on", [])
+    if not isinstance(depends_on, list) or not all(isinstance(item, str) for item in depends_on):
+        problems.append("`depends_on` is not a list of strings")
+        depends_on = []
+    role = entry.get("role")
+    if "role" in entry and not isinstance(role, str):
+        problems.append("`role` is not a string")
+        role = None
+    if "milestone" in entry and not isinstance(entry["milestone"], bool):
+        problems.append("`milestone` is not a boolean")
+    return (_Task(path, tuple(depends_on), role) if _is_text(path) else None), problems
+
+
+def _task_entries(data: dict) -> list[object]:
+    entries = data.get("tasks")
+    return entries if isinstance(entries, list) else []  # any other type belongs to rule 6
+
+
+def _tasks(data: dict) -> list[_Task]:
+    return [task for task, _ in map(_parse_task, _task_entries(data)) if task]
+
+
+def _normal(path: str) -> str:
+    """A path as it is compared (I5). The empty string stays apart from `.`."""
+    return posixpath.normpath(path) if path else path
+
+
+def _cycle(graph: dict[str, list[str]]) -> list[str] | None:
+    """The first cycle of the graph in the order of its lists, closed, or None.
+
+    The search keeps its own stack, so a long chain does not reach the recursion limit.
+    """
+    done: set[str] = set()
+    for start in graph:
+        if start in done:
+            continue
+        trail, on_trail = [start], {start}
+        pending = [iter(graph[start])]
+        while pending:
+            node = next(pending[-1], None)
+            if node is None:
+                pending.pop()
+                finished = trail.pop()
+                on_trail.remove(finished)
+                done.add(finished)
+            elif node in on_trail:
+                return [*trail[trail.index(node) :], node]
+            elif node not in done:
+                trail.append(node)
+                on_trail.add(node)
+                pending.append(iter(graph[node]))
+    return None
+
+
 # --- Rules ----------------------------------------------------------------------------------
 
 
@@ -347,6 +432,85 @@ def rule_09(root: Path) -> list[Error]:
     ]
 
 
+def rule_10(root: Path) -> list[Error]:
+    data = _plan_manifest(root) or {}
+    return [
+        Error("invalid-task-entry", f"tasks entry {position}: {problem}")
+        for position, entry in enumerate(_task_entries(data), start=1)
+        for problem in _parse_task(entry)[1]
+    ]
+
+
+def rule_11(root: Path) -> list[Error]:
+    tasks = _tasks(_plan_manifest(root) or {})
+    listed = {_normal(task.path) for task in tasks}
+    graph: dict[str, dict[str, None]] = {}  # a dict as an ordered set
+    errors = {}
+    for task in tasks:
+        name = _normal(task.path)
+        dependencies = graph.setdefault(name, {})  # a path listed twice adds them up (I7)
+        for written in task.depends_on:
+            dependency = _normal(written)
+            if dependency in listed:
+                dependencies[dependency] = None
+            else:
+                message = f"tasks: {task.path!r} depends on {written!r}, which is not listed"
+                errors.setdefault((name, dependency), Error("unknown-dependency", message))
+    found = list(errors.values())
+    cycle = _cycle({name: list(dependencies) for name, dependencies in graph.items()})
+    if cycle:
+        path = " -> ".join(map(repr, cycle))
+        found.append(Error("dependency-cycle", f"tasks: each depends on the next one: {path}"))
+    return found
+
+
+def rule_12(root: Path) -> list[Error]:
+    data = _plan_manifest(root) or {}
+    roles = data.get("roles")
+    declared = {
+        entry["name"]
+        for entry in (roles if isinstance(roles, list) else [])
+        if isinstance(entry, dict) and isinstance(entry.get("name"), str)
+    }
+    return [
+        Error("undeclared-role", f"tasks: {task.path!r} has the role {task.role!r}, not declared under `roles`")
+        for task in _tasks(data)
+        if task.role is not None and task.role not in declared
+    ]
+
+
+def rule_13(root: Path) -> list[Error]:
+    data = _plan_manifest(root)
+    if data is None:
+        return []
+    base, limit, upward = _scope(root, data)
+    errors = {}  # by file, so that one listed twice is reported once
+    for task in _tasks(data):
+        if _escapes(task.path, base, limit, upward):
+            continue  # rule 5 reports it
+        target = _lookup(base, task.path)
+        if target is None or not os.path.isfile(target):
+            continue  # rule 4 reports it
+        if not _has_objective(_read(target) or ""):
+            message = f"tasks: {task.path!r} has no Objective section in readable UTF-8 text"
+            errors.setdefault(_real(target), Error("missing-task-objective", message))
+    return list(errors.values())
+
+
+def rule_14(root: Path) -> list[Error]:
+    if _plan_manifest(root) is None or not _is_file(root, "plan.md"):
+        return []
+    try:
+        content = (root / "plan.md").read_bytes()
+    except OSError:
+        return [Error("empty-plan", "plan.md cannot be read")]
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeError:
+        return []  # not text that can be judged empty: it has content
+    return [] if text.strip() else [Error("empty-plan", "plan.md is empty")]
+
+
 RULES: tuple[Registered, ...] = (
     Registered(1, ("missing-mission-md", "missing-campaign-md", "missing-objective"), rule_01),
     Registered(2, ("missing-manifest", "invalid-yaml", "missing-name"), rule_02),
@@ -357,4 +521,9 @@ RULES: tuple[Registered, ...] = (
     Registered(7, ("unsupported-spec-version",), rule_07),
     Registered(8, ("invalid-mission",), rule_08, for_missions=False),
     Registered(9, ("duplicated-campaign-context",), rule_09),
+    Registered(10, ("invalid-task-entry",), rule_10),
+    Registered(11, ("unknown-dependency", "dependency-cycle"), rule_11),
+    Registered(12, ("undeclared-role",), rule_12),
+    Registered(13, ("missing-task-objective",), rule_13),
+    Registered(14, ("empty-plan",), rule_14),
 )
