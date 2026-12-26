@@ -1,0 +1,11 @@
+name: mission-with-plan
+spec_version: "0.3"
+tasks:
+  - tasks/collect.md
+  - path: tasks/report.md
+    depends_on: [tasks/collect.md]
+    role: analyst
+    milestone: true
+roles:
+  - name: analyst
+    description: Reads the sources and writes the report

@@ -1,0 +1,5 @@
+name: c
+spec_version: "0.3"
+kind: campaign
+missions:
+  - other/digest

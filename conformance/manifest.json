@@ -1,0 +1,163 @@
+[
+  {
+    "kind": "valid",
+    "slug": "minimal",
+    "rule": null,
+    "code": null,
+    "note": "smallest valid mission"
+  },
+  {
+    "kind": "valid",
+    "slug": "campaign-nested-mission",
+    "rule": null,
+    "code": null,
+    "note": "campaign with context and a listed mission"
+  },
+  {
+    "kind": "valid",
+    "slug": "spec-version-02-without-plan-rules",
+    "rule": null,
+    "code": null,
+    "note": "0.2 package that rules 10-14 would reject"
+  },
+  {
+    "kind": "valid",
+    "slug": "mission-with-plan",
+    "rule": null,
+    "code": null,
+    "note": "plan with dependencies, a role and a milestone"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule01-missing-mission-md",
+    "rule": 1,
+    "code": "missing-mission-md",
+    "note": "mission without mission.md"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule01-missing-campaign-md",
+    "rule": 1,
+    "code": "missing-campaign-md",
+    "note": "campaign without campaign.md"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule01-missing-objective",
+    "rule": 1,
+    "code": "missing-objective",
+    "note": "mission.md without an Objective section"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule02-missing-manifest",
+    "rule": 2,
+    "code": "missing-manifest",
+    "note": "no manifest.yaml"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule02-invalid-yaml",
+    "rule": 2,
+    "code": "invalid-yaml",
+    "note": "manifest.yaml has an unclosed list"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule02-missing-name",
+    "rule": 2,
+    "code": "missing-name",
+    "note": "manifest.yaml without name"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule03-invalid-kind",
+    "rule": 3,
+    "code": "invalid-kind",
+    "note": "kind is neither mission nor campaign"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule04-missing-reference",
+    "rule": 4,
+    "code": "missing-reference",
+    "note": "a listed task file does not exist"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule05-reference-escapes-root",
+    "rule": 5,
+    "code": "reference-escapes-root",
+    "note": "standalone mission with a .. reference"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule06-schema-violation",
+    "rule": 6,
+    "code": "schema-violation",
+    "note": "inputs is a string, not a list"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule07-unsupported-spec-version",
+    "rule": 7,
+    "code": "unsupported-spec-version",
+    "note": "unknown spec_version"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule08-invalid-mission",
+    "rule": 8,
+    "code": "invalid-mission",
+    "note": "a listed mission does not lie under missions/"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule09-duplicated-campaign-context",
+    "rule": 9,
+    "code": "duplicated-campaign-context",
+    "note": "nested mission with its own context/; its campaign also fails rule 8"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule10-invalid-task-entry",
+    "rule": 10,
+    "code": "invalid-task-entry",
+    "note": "milestone is a string"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule11-unknown-dependency",
+    "rule": 11,
+    "code": "unknown-dependency",
+    "note": "a dependency that is not listed"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule11-dependency-cycle",
+    "rule": 11,
+    "code": "dependency-cycle",
+    "note": "two tasks depend on each other"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule12-undeclared-role",
+    "rule": 12,
+    "code": "undeclared-role",
+    "note": "a task role that roles does not declare"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule13-missing-task-objective",
+    "rule": 13,
+    "code": "missing-task-objective",
+    "note": "a task file without an Objective section"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule14-empty-plan",
+    "rule": 14,
+    "code": "empty-plan",
+    "note": "plan.md is empty"
+  }
+]

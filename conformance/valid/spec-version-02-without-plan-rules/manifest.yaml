@@ -1,0 +1,9 @@
+name: spec-version-02-without-plan-rules
+spec_version: "0.2"
+tasks:
+  - path: tasks/collect.md
+    depends_on: [tasks/report.md, tasks/unlisted.md]  # rule 11: a cycle and an unlisted task
+    role: analyst  # rule 12: not declared under roles
+    milestone: "yes"  # rule 10: not a boolean
+  - path: tasks/report.md
+    depends_on: [tasks/collect.md]

@@ -40,7 +40,7 @@ Copy [`templates/starter`](templates/starter) for a mission or [`templates/start
 
 ## Status
 
-Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the `workdef` command checks all 14 validation rules (`pip install -e .`, then `workdef validate <path>`); the conformance corpus and the rest of the tooling are not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
+Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the `workdef` command checks all 14 validation rules (`pip install -e .`, then `workdef validate <path>`); the [conformance corpus](conformance/README.md) has valid cases and a case for every rule and error code; the rest of the tooling is not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
 
 ## License
 
