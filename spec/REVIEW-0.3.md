@@ -78,6 +78,15 @@ an appendix of `SPEC.md`. A code that exists in AgentDef keeps its name and mean
 - **I6. Missions.** "Under `missions/`" is at any depth, after normalising the path. An entry of `missions:` that declares `kind: campaign` fails rule 8. A directory
   under `missions/` that is not listed is not validated.
 - **I7. Repeated tasks.** A path listed twice is not an error in 0.3; its dependencies are added up.
+- **I8. Unreadable input.** If the manifest cannot be read, only rule 2 reports it: the rules that need it are
+  skipped, and rule 1 accepts `campaign.md` or `mission.md`. A file that is not UTF-8 gives a coded error
+  (`invalid-yaml`, or `missing-objective` for the root file), never a traceback; a BOM is accepted.
+- **I9. Malformed references.** An entry of `bindings`, `variants` or `missions` that is not a non-empty string
+  gives `missing-reference`. A backslash is not a separator on any system: `tasks\a.md` gives
+  `missing-reference`. `C:/x`, `C:x`, `//host/x` and `/x` give `reference-escapes-root` on any system. A
+  reference that breaks rule 5 is not looked up on disk by rule 4.
+- **I10. Errors of a listed mission.** Rule 8 gives one `invalid-mission` per failing mission, plus the errors
+  found inside it with their own codes and the path of the mission in the message.
 
 One defect may break several rules: a missing mission breaks 4 and 8, and any defect of a listed
 mission also breaks rule 8 of its campaign. A validator may report all of them; a conformance case expects the code of the rule it is written for.

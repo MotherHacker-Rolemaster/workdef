@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- Scaffold of the validator: package `pysrc/workdef`, command `workdef validate <path>`. No rule is
-  implemented yet, so it checks nothing and says so.
+- Validator: package `pysrc/workdef`, command `workdef validate <path>`, with rules 1-9 of `spec/SPEC.md`
+  §5. Rules 10-14 are not implemented yet, so it says which rules it checked and never reports a PASS.
+  Needs PyYAML.
+- Interpretations I8-I10 (unreadable input, malformed references, errors of a listed mission) added to
+  [`spec/REVIEW-0.3.md`](spec/REVIEW-0.3.md).
 - **spec 0.3 frozen** (2026-12-26). No rule text of 0.3 changes from here on; a rule change goes to a
   new `spec_version`. The appendix of error codes is still to be added and changes no rule. Review:
   [`spec/REVIEW-0.3.md`](spec/REVIEW-0.3.md).
