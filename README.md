@@ -36,11 +36,11 @@ my-mission/
 └── manifest.yaml     # name: my-mission
 ```
 
-Copy [`templates/starter`](templates/starter) for a mission or [`templates/starter-campaign`](templates/starter-campaign) for a campaign world. See [`spec/SPEC.md`](spec/SPEC.md) for the full specification (v0.3 draft) and [`examples/partner-intelligence-campaign`](examples/partner-intelligence-campaign) for a worked campaign with a nested mission bound to an AgentDef agent.
+Copy [`templates/starter`](templates/starter) for a mission or [`templates/starter-campaign`](templates/starter-campaign) for a campaign world. See [`spec/SPEC.md`](spec/SPEC.md) for the full specification (v0.3, frozen) and [`examples/partner-intelligence-campaign`](examples/partner-intelligence-campaign) for a worked campaign with a nested mission bound to an AgentDef agent.
 
 ## Status
 
-Early draft, incubating. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
+Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the validator, the conformance corpus and the rest of the tooling are not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
 
 ## License
 
