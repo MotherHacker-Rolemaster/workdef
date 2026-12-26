@@ -1,7 +1,7 @@
 """Validation rules of `spec/SPEC.md` section 5.
 
 Each rule is a function that takes the package directory and returns the coded errors it found.
-`RULES` registers each one with its number and its codes. The interpretations I1-I10 that the
+`RULES` registers each one with its number and its codes. The interpretations I1-I18 that the
 functions follow are in `spec/REVIEW-0.3.md`. Rules 10-14 apply from `spec_version` 0.3 (I4).
 """
 
