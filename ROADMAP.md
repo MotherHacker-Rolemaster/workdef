@@ -12,7 +12,7 @@ Mirrors the maturation path that took UADF research to the published AgentDef sp
 - [x] First real example (weekly-twitter-links-report, bound to AgentDef twitter-news-analyst)
 - [x] Campaign-level worked example (partner-intelligence-campaign: context/, stakeholders/, sites/, reference/ + nested mission)
 - [ ] Model 2-3 more real missions from AI-ROLEMASTER to pressure-test the shape
-- [ ] Rolemaster framework/ example (XP, difficulty ratings, campaign cadence in game terms)
+- [x] Rolemaster framework/ example (difficulty tier, evaluation mode)
 
 ## Phase 1 — Validation
 
