@@ -1,6 +1,6 @@
 # Spec Review — 0.3
 
-Date: 2026-12-26 · Result: **frozen**, after four changes to the draft.
+Date: 2026-12-26 · Result: **frozen**, after five changes to the draft.
 
 The question is the one of AgentDef's `spec/REVIEW.md`: does the section say what a validator MUST
 check, or that the component is advisory? Every rule is also reviewed for two things: is it
@@ -14,6 +14,7 @@ unambiguous, and can it be tested.
 | §5, last paragraph | It did not say whether rules 10-14 apply when `spec_version` is absent | They apply. AgentDef takes the opposite default (absent means oldest); here that would switch off five rules without a warning |
 | Rule 5 | "All references" could include the `source:` of a binding, and a standalone mission using the example of §4.8 would then break the rule | References made from the manifest: the fields of rule 4 |
 | §3.3 | Rules 5 and 9 depend on "nested", which was not defined | Definition added |
+| Rule 8 | §4.4 puts missions under `missions/` and no rule checked it: a mission listed from another directory was not nested, and could carry its own `context/` | Every entry of `missions:` lies under `missions/` |
 
 The version line and the title of §5 no longer say "draft".
 
@@ -74,7 +75,7 @@ an appendix of `SPEC.md`. A code that exists in AgentDef keeps its name and mean
   the path as written. Symbolic links are resolved before checking
   containment. A drive letter or a leading `/` is absolute. A directory does not satisfy
   rule 4 for `tasks`, `bindings` and `variants`; an entry of `missions` is a directory.
-- **I6. Missions.** An entry of `missions:` that declares `kind: campaign` fails rule 8. A directory
+- **I6. Missions.** "Under `missions/`" is at any depth, after normalising the path. An entry of `missions:` that declares `kind: campaign` fails rule 8. A directory
   under `missions/` that is not listed is not validated.
 - **I7. Repeated tasks.** A path listed twice is not an error in 0.3; its dependencies are added up.
 
@@ -84,7 +85,7 @@ mission also breaks rule 8 of its campaign. A validator may report all of them; 
 ## For a later version
 
 The content of binding files; the shape of `roles:` entries (one without `name`, repeated names);
-repeated task paths; a rule for "under `tasks/`" and "under `missions/`" (§4.4), stated but not checked; warnings for task and
+repeated task paths; a rule for "under `tasks/`" (§4.4), stated but not checked; warnings for task and
 mission files that nobody lists; a way to check references written in prose; the manifest references
 into campaign context that §4.5 mentions, for which there is no dedicated field.
 
@@ -98,7 +99,7 @@ A throwaway validator, written from the text of §5 and not kept in this reposit
 - 14 invalid packages, one per rule: each fails the rule it was written for. The one for rule 9 also
   fails rule 8, as said above.
 - The campaign that passed under the draft with a cycle and an undeclared role in its mission now
-  fails rule 8.
+  fails rule 8, and so does a campaign that lists `other/m`.
 
 Not tested: Windows (case, `\`, drive letters), symbolic links, and files that are not UTF-8. They
 belong to the tests of the real validator.

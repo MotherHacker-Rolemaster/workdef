@@ -250,7 +250,7 @@ Unconstrained by this spec. Framework-specific mechanics (e.g. Rolemaster XP, di
 5. All references made from the manifest (the fields of rule 4) resolve within the **outermost package root**: no absolute paths; upward paths (`..`) are permitted only for a nested mission referencing its enclosing campaign, and MUST NOT escape the campaign root. For standalone packages, no `..` at all.
 6. Manifest fields have the declared types (`name`/`description` strings; `tasks`/`roles`/`bindings`/`variants`/`missions`/`inputs`/`outputs` lists).
 7. `spec_version`, if present, is a known version (`"0.1"`, `"0.2"`, `"0.3"`).
-8. For campaigns: every entry in `missions:` resolves to a directory that itself satisfies, as a mission, every rule that applies to it (1-7 and 9-14).
+8. For campaigns: every entry in `missions:` lies under `missions/` and resolves to a directory that itself satisfies, as a mission, every rule that applies to it (1-7 and 9-14).
 9. A nested mission MUST NOT contain `context/`, `stakeholders/`, `sites/`, or `reference/` directories — that content belongs to the campaign (anti-duplication rule).
 10. Each `tasks:` entry is a string or a mapping with a non-empty string `path`; `depends_on`, if present, is a list of strings; `role`, if present, is a string; `milestone`, if present, is a boolean.
 11. Every `depends_on` entry references a task path declared in the same `tasks:` list, and the dependency graph is acyclic.
