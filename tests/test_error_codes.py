@@ -28,7 +28,8 @@ def problems(spec: str) -> list[str]:
         if line.startswith("# "):
             break
         section.append(line)
-    table = [line for line in section if line.startswith("|")]
+    # Markdown also takes a row that is indented or has no first bar.
+    table = [line for line in section if "|" in line]
     if table[:2] != HEADER:
         return ["there is no table"]
     if not table[2:]:
@@ -63,10 +64,16 @@ def test_the_appendix_lists_the_codes_of_rules_py():
             "| empty-plan | 14 |",
             [f"not a row: {EMPTY_PLAN.strip().replace('`empty-plan`', 'empty-plan')}", "not in the table: ('empty-plan', 14)"],
         ),
+        (
+            EMPTY_PLAN,
+            EMPTY_PLAN + "   | `ghost` | 14 | x |\n",
+            ["not a row:    | `ghost` | 14 | x |"],
+        ),
+        (EMPTY_PLAN, EMPTY_PLAN + "`ghost` | 14 | x\n", ["not a row: `ghost` | 14 | x"]),
         ("|---|---|---|\n| `missing-mission-md`", "\n| `missing-mission-md`", ["there is no table"]),
         (HEADING, "# Appendix B", ["there is no appendix"]),
     ],
-    ids=["row-removed", "row-added", "row-repeated", "wrong-rule", "malformed-row", "no-table", "no-appendix"],
+    ids=["row-removed", "row-added", "row-repeated", "wrong-rule", "malformed-row", "indented-row", "row-without-first-bar", "no-table", "no-appendix"],
 )
 def test_a_change_to_the_appendix_is_seen(old, new, expected):
     assert old and old in SPEC
