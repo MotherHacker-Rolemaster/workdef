@@ -85,6 +85,16 @@ def test_nested_mission_cannot_leave_the_campaign(tmp_path):
     assert codes(4, inside) == []
 
 
+def test_upward_parts_after_a_part_that_does_not_exist_are_counted(tmp_path):
+    # The first `..` cancels `nope`; the others are followed from the mission.
+    _, outside = nested(tmp_path / "out", "nope/../../../../out.md")
+    assert codes(5, outside) == ["reference-escapes-root"]
+    assert codes(4, outside) == []
+    _, inside = nested(tmp_path / "in", "nope/../../../stakeholders/none.md")
+    assert codes(5, inside) == []
+    assert codes(4, inside) == ["missing-reference"]
+
+
 def test_outermost_campaign_is_the_limit(tmp_path):
     outer = campaign(tmp_path / "outer", files={"sites/s.md": "s\n"})
     inner = campaign(outer / "missions/inner")

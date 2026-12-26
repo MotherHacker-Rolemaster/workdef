@@ -472,11 +472,12 @@ def rule_12(root: Path) -> list[Error]:
         for entry in (roles if isinstance(roles, list) else [])
         if isinstance(entry, dict) and isinstance(entry.get("name"), str)
     }
-    return [
-        Error("undeclared-role", f"tasks: {task.path!r} has the role {task.role!r}, not declared under `roles`")
-        for task in _tasks(data)
-        if task.role is not None and task.role not in declared
-    ]
+    errors = {}  # by task and role, so that a task listed twice is reported once
+    for task in _tasks(data):
+        if task.role is not None and task.role not in declared:
+            message = f"tasks: {task.path!r} has the role {task.role!r}, not declared under `roles`"
+            errors.setdefault((_normal(task.path), task.role), Error("undeclared-role", message))
+    return list(errors.values())
 
 
 def rule_13(root: Path) -> list[Error]:

@@ -61,6 +61,18 @@ def test_the_role_counts_when_another_key_is_rejected(tmp_path):
     assert codes(12, mission(tmp_path, manifest)) == ["undeclared-role"]
 
 
+def test_a_task_listed_twice_with_the_same_undeclared_role_gives_one_error(tmp_path):
+    manifest = "tasks:\n" + "".join(
+        f"  - {{path: {path}, role: x}}\n" for path in ("tasks/a.md", "tasks/a.md", "./tasks//a.md")
+    )
+    assert codes(12, mission(tmp_path, manifest)) == ["undeclared-role"]
+
+
+def test_each_undeclared_role_of_a_task_is_reported(tmp_path):
+    manifest = "tasks:\n  - {path: tasks/a.md, role: x}\n  - {path: tasks/a.md, role: y}\n"
+    assert codes(12, mission(tmp_path, manifest)) == ["undeclared-role"] * 2
+
+
 def test_a_name_from_the_package_is_printed_on_one_line(tmp_path):
     errors = rule(12)(mission(tmp_path, 'tasks: [{path: "a\\nb", role: "r\\nPASS"}]\n'))
     assert [error.code for error in errors] == ["undeclared-role"]

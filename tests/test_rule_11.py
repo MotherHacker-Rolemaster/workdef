@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from packages import PLAN_RULES_APPLY, PLAN_RULES_DO_NOT_APPLY, build, campaign, codes, mission, rule
@@ -42,6 +47,21 @@ def test_a_cycle_of_three_tasks_is_written_out_the_same_on_every_run(tmp_path):
     assert errors[0].message.endswith("'tasks/a.md' -> 'tasks/b.md' -> 'tasks/c.md' -> 'tasks/a.md'")
     assert "tasks/0.md" not in errors[0].message
     assert rule(11)(root)[0].message == errors[0].message
+
+
+def test_the_cycle_that_is_written_out_does_not_depend_on_the_hash_seed(tmp_path):
+    # A task that leads to eight cycles: the search may take only the order of the lists.
+    loops = [f"tasks/{n}.md" for n in range(8)]
+    root = mission(tmp_path, tasks({"tasks/root.md": loops, **{path: [path] for path in loops}}))
+    source = Path(__file__).resolve().parents[1] / "pysrc"
+    found = []
+    for seed in range(6):
+        env = {**os.environ, "PYTHONPATH": str(source), "PYTHONHASHSEED": str(seed)}
+        command = [sys.executable, "-m", "workdef.cli", "validate", str(root)]
+        out = subprocess.run(command, capture_output=True, text=True, env=env).stdout
+        found.append([line for line in out.splitlines() if "dependency-cycle" in line])
+    expected = "  dependency-cycle: tasks: each depends on the next one: 'tasks/0.md' -> 'tasks/0.md'"
+    assert found == [[expected]] * 6
 
 
 @pytest.mark.parametrize("dependency", ["tasks/none.md", "Tasks/a.md", "tasks/A.md", "tasks\\a.md", "", "  "])

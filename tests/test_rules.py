@@ -36,6 +36,10 @@ def test_numbers_and_codes_are_those_of_the_review():
     assert [entry.number for entry in rules.RULES] == list(range(1, rules.SPEC_RULE_COUNT + 1))
 
 
+def test_rule_8_runs_every_rule_but_itself_on_a_listed_mission():
+    assert [entry.number for entry in rules.RULES if entry.for_missions] == [*range(1, 8), *range(9, 15)]
+
+
 def test_a_code_that_the_rule_does_not_declare_is_refused(tmp_path):
     entry = rules.Registered(3, ("invalid-kind",), lambda root: [rules.Error("other", "x")])
     with pytest.raises(AssertionError, match="other"):
