@@ -16,12 +16,17 @@ from workdef import __version__
 from workdef.validator import validate
 
 
+def _printable(text: str, encoding: str) -> str:
+    """`text` with backslash escapes for what `encoding` cannot write, such as a lone surrogate."""
+    return text.encode(encoding, "backslashreplace").decode(encoding)
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     if not Path(args.path).is_dir():
         print(f"ERROR: not a directory: {args.path}", file=sys.stderr)
         return 2
     result = validate(args.path)
-    print(result.summary())
+    print(_printable(result.summary(), sys.stdout.encoding or "utf-8"))
     return 0 if result.valid else 1
 
 

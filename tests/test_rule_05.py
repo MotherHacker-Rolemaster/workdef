@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -32,6 +34,25 @@ def test_escaping_a_standalone_package(tmp_path, reference):
     root = mission(tmp_path, f"variants: ['{reference}']\n", {"variants/v.md": "v\n"})
     assert codes(5, root) == ["reference-escapes-root"]
     assert codes(4, root) == []
+
+
+def test_a_leading_slash_is_absolute_wherever_it_points(tmp_path):
+    root = mission(tmp_path, "variants: [/variants/v.md]\n", {"variants/v.md": "v\n"})
+    assert codes(5, root) == ["reference-escapes-root"]
+
+
+@pytest.mark.parametrize("reference", ["variants/C:/x", "./C:/x", " /x", "variants/ /x", "variants//x"])
+def test_a_later_part_is_never_read_as_absolute(tmp_path, reference):
+    root = mission(tmp_path, f"variants: ['{reference}']\n", {"variants/v.md": "v\n"})
+    assert codes(5, root) == []
+    assert codes(4, root) == ["missing-reference"]
+
+
+@pytest.mark.parametrize("reference", ["../../../../a\\b", "../../../../ab", "../../../C/sites"])
+def test_nested_mission_cannot_leave_the_campaign_whatever_the_rest_says(tmp_path, reference):
+    _, inside = nested(tmp_path, reference)
+    assert codes(5, inside) == ["reference-escapes-root"]
+    assert codes(4, inside) == []
 
 
 @pytest.mark.parametrize("reference", ["..\\x", "\\x", "\\\\host\\x"])
@@ -106,5 +127,17 @@ def test_symbolic_link_that_leaves_the_package(tmp_path):
         os.symlink(tmp_path / "out.md", root / "variants/v.md")
     except (OSError, NotImplementedError) as error:
         pytest.skip(f"cannot create a symbolic link: {error}")
+    assert codes(5, root) == ["reference-escapes-root"]
+    assert codes(4, root) == []
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="junctions exist on Windows only")
+def test_junction_that_leaves_the_package(tmp_path):
+    build(tmp_path / "out", {"v.md": "x\n"})
+    root = mission(tmp_path / "m", "variants: [variants/v.md]\n")
+    command = ["cmd", "/c", "mklink", "/J", str(root / "variants"), str(tmp_path / "out")]
+    made = subprocess.run(command, capture_output=True)
+    if made.returncode:
+        pytest.skip(f"cannot create a junction: exit {made.returncode}")
     assert codes(5, root) == ["reference-escapes-root"]
     assert codes(4, root) == []

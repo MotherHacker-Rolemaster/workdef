@@ -6,6 +6,7 @@ import pytest
 
 from packages import OBJECTIVE, build, campaign, codes, mission, rule
 from workdef import rules
+from workdef.cli import main
 
 
 def test_campaign_with_valid_missions_passes(tmp_path):
@@ -95,3 +96,18 @@ def test_every_rule_registered_for_a_mission_runs_on_it(tmp_path, monkeypatch):
     errors = rule(8)(root)
     assert [error.code for error in errors] == ["invalid-mission", "fake-code"] * 2
     assert seen == ["a", "b"]
+
+
+@pytest.mark.parametrize("exists", [False, True])
+def test_a_name_from_the_package_cannot_forge_a_line_of_output(tmp_path, capsys, exists):
+    name = "a\u2028PASS" if exists else "a\nPASS\x1b[31m"
+    escaped = name.encode("unicode_escape").decode("ascii")
+    root = campaign(tmp_path, f'missions: ["missions/{escaped}"]\n')
+    if exists:  # a name that a file system accepts, so that the errors inside are printed too
+        mission(root / "missions" / name, "kind: nonsense\n")
+    assert main(["validate", str(root)]) == 1
+    out = capsys.readouterr().out
+    assert "\x1b" not in out
+    assert not [line for line in out.splitlines() if line.startswith("PASS")]
+    # the header, then missing-reference and invalid-mission, or invalid-mission and invalid-kind
+    assert len(out.splitlines()) == 3

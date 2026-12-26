@@ -22,16 +22,15 @@ class ValidationResult:
     def summary(self) -> str:
         if not self.rules_run:
             return f"{self.path}: no rule is implemented yet - nothing was checked (not a PASS)"
+        missing = [n for n in range(1, rules.SPEC_RULE_COUNT + 1) if n not in self.rules_run]
+        not_checked = f"rules not checked: {_ranges(missing)}"
         if not self.valid:
-            lines = [f"{self.path}: FAIL"]
+            partial = f" (rules checked: {_ranges(self.rules_run)}; {not_checked})" if missing else ""
+            lines = [f"{self.path}: FAIL{partial}"]
             lines += [f"  {error.code}: {error.message}" for error in self.errors]
             return "\n".join(lines)
-        missing = [n for n in range(1, rules.SPEC_RULE_COUNT + 1) if n not in self.rules_run]
         if missing:
-            return (
-                f"{self.path}: no errors in rules {_ranges(self.rules_run)}; "
-                f"rules not checked: {_ranges(missing)} (not a PASS)"
-            )
+            return f"{self.path}: no errors in rules {_ranges(self.rules_run)}; {not_checked} (not a PASS)"
         return f"{self.path}: PASS"
 
 

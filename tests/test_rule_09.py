@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from packages import campaign, codes, mission
+from packages import build, campaign, codes, mission
 from workdef.cli import main
 
 CONTEXT = ["context", "stakeholders", "sites", "reference"]
@@ -41,6 +41,9 @@ def test_other_case_and_plain_files_are_not_those_directories(tmp_path):
     assert codes(9, inside) == []
 
 
-def test_runs_when_the_mission_manifest_cannot_be_read(tmp_path):
-    inside = mission(campaign(tmp_path) / "missions/x", "a: [\n", {"sites/": ""})
-    assert codes(9, inside) == ["duplicated-campaign-context"]
+@pytest.mark.parametrize("manifest", ["kind: campaign\na: [\n", "- a\n", None])
+def test_skipped_when_the_manifest_cannot_be_read(tmp_path, manifest):
+    inside = build(campaign(tmp_path) / "missions/x", {"context/": ""})
+    if manifest is not None:
+        build(inside, {"manifest.yaml": manifest})
+    assert codes(9, inside) == []

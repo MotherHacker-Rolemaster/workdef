@@ -184,18 +184,28 @@ def _scope(root: Path, data: dict) -> tuple[Path, Path, bool]:
 
 
 def _escapes(reference: str, base: Path, limit: Path, upward: bool) -> bool:
-    """Whether a reference breaks rule 5."""
+    """Whether a reference breaks rule 5.
+
+    The file system only sees the parts that exist under exactly that name, to follow their links.
+    The others are counted, so that no system can read them as a drive, a root or a separator (I9).
+    """
     if reference.startswith("/") or _DRIVE.match(reference):
         return True
-    if not upward and ".." in reference.split("/"):
+    parts = [part for part in reference.split("/") if part not in ("", ".")]
+    if not upward and ".." in parts:
         return True
-    if "\\" in reference:
-        return False  # not a separator (I9): never give it to the file system, which may disagree
-    try:
-        target = _real(base / reference)
-    except (OSError, ValueError):
-        return False
-    return not target.is_relative_to(limit)
+    current, unknown = base, 0
+    for part in parts:
+        if part == "..":
+            if unknown:
+                unknown -= 1
+            else:
+                current = current.parent
+        elif not unknown and "\\" not in part and _has_entry(current, part):
+            current = _real(current / part)
+        else:
+            unknown += 1
+    return not current.is_relative_to(limit)
 
 
 def _lookup(base: Path, reference: str) -> Path | None:
@@ -321,13 +331,14 @@ def rule_08(root: Path) -> list[Error]:
             reason = "is not a valid mission"
             if not inside:
                 continue
-        errors.append(Error("invalid-mission", f"{name} {reason}"))
-        errors += [replace(error, message=f"{name}: {error.message}") for error in inside]
+        errors.append(Error("invalid-mission", f"{name!r} {reason}"))
+        errors += [replace(error, message=f"{name!r}: {error.message}") for error in inside]
     return errors
 
 
 def rule_09(root: Path) -> list[Error]:
-    if (_manifest(root) or {}).get("kind") == "campaign" or _campaign_root(_real(root)) is None:
+    data = _manifest(root)
+    if data is None or data.get("kind") == "campaign" or _campaign_root(_real(root)) is None:
         return []
     return [
         Error("duplicated-campaign-context", f"{name}/ belongs to the campaign, not to a nested mission")
