@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workdef"
+version = "0.1.0.dev0"
+description = "Framework-agnostic definitions of the work given to AI agents - validate WorkDef campaigns and missions."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "WorkDef contributors" },
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "build>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/MotherHacker-Rolemaster/workdef"
+Specification = "https://github.com/MotherHacker-Rolemaster/workdef/blob/main/spec/SPEC.md"
+
+[project.scripts]
+workdef = "workdef.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["pysrc"]
+include = ["workdef*"]
+
+[tool.setuptools.package-dir]
+"" = "pysrc"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["pysrc"]

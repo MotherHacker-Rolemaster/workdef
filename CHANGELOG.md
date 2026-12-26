@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Scaffold of the validator: package `pysrc/workdef`, command `workdef validate <path>`. No rule is
+  implemented yet, so it checks nothing and says so.
 - **spec 0.3 frozen** (2026-12-26). No rule text of 0.3 changes from here on; a rule change goes to a
   new `spec_version`. The appendix of error codes is still to be added and changes no rule. Review:
   [`spec/REVIEW-0.3.md`](spec/REVIEW-0.3.md).
