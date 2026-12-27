@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: scorecard-check
+        name: scorecard check
+        entry: python tools/scorecard.py --check
+        language: system
+        pass_filenames: false
+        always_run: true
