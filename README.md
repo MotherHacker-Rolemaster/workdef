@@ -94,16 +94,21 @@ not up to date; 2 usage error.
 
 ## Pre-commit hook
 
-[`.pre-commit-config.yaml`](.pre-commit-config.yaml) has one hook, which runs `python tools/scorecard.py --check`
-on every commit. It blocks the commit if a package fails or if `docs/scorecard.md` is not up to date. To enable
-it, install [pre-commit](https://pre-commit.com) and, from the root of the repository:
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) has one hook, which runs `python tools/scorecard.py --check`.
+It blocks the commit if a package fails or if `docs/scorecard.md` is not up to date. `git commit` runs it; the
+commit that `git merge` makes by itself does not. The check reads the files on disk, so a file that was not
+`git add`ed counts as present.
+
+To enable it, from the root of the repository:
 
 ```
-pre-commit install
+python -m pip install pre-commit
+python -m pre_commit install
 ```
 
-The hook runs the first `python` on the PATH of the shell that commits. That Python needs PyYAML; without it
-every commit is blocked with an import error.
+The hook runs the first `python` on the PATH of the shell that commits, and that Python needs PyYAML. It comes
+with [pre-commit](https://pre-commit.com), so run the two commands in that shell. A commit from a shell whose
+`python` has no PyYAML is blocked with an import error.
 
 ## Status
 

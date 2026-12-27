@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- `.pre-commit-config.yaml`: one hook that runs `python tools/scorecard.py --check` on every commit. See the
-  README to enable it.
+- `.pre-commit-config.yaml`: one hook that runs `python tools/scorecard.py --check` on `git commit`, not on the
+  commit that `git merge` makes by itself. See the README to enable it.
 - `tools/scorecard.py` validates every package under `examples/` and `templates/` and writes
   [`docs/scorecard.md`](docs/scorecard.md); `--check` fails on a failing package or a stale file.
 - Command `workdef check-bindings <path> --map <file>`: checks that the `agentdef:` bindings of a mission or a
