@@ -92,6 +92,19 @@ date. The tool uses the `workdef` of `pysrc/` and needs PyYAML.
 Exit codes: 0 done; 1 a package fails, no package is found (nothing is written) or, with `--check`, the file is
 not up to date; 2 usage error.
 
+## Pre-commit hook
+
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) has one hook, which runs `python tools/scorecard.py --check`
+on every commit. It blocks the commit if a package fails or if `docs/scorecard.md` is not up to date. To enable
+it, install [pre-commit](https://pre-commit.com) and, from the root of the repository:
+
+```
+pre-commit install
+```
+
+The hook runs the first `python` on the PATH of the shell that commits. That Python needs PyYAML; without it
+every commit is blocked with an import error.
+
 ## Status
 
 Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the `workdef` command (`pip install -e .`) checks all 14 validation rules (`workdef validate <path>`) and the [agent bindings](#check-the-bindings) (`workdef check-bindings`); the [conformance corpus](conformance/README.md) has valid cases and a case for every rule and error code; importers and adapters are not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
