@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Conformance corpus: nine more cases, for what the review of 0.3 changed or settled (rules 9-14 on listed
+  missions, no `spec_version`, `..` inside the package, code fences and others).
+- The test suite runs on Python 3.10: one test file used an f-string that only 3.12 reads.
 - `.pre-commit-config.yaml`: one hook that runs `python tools/scorecard.py --check` on `git commit`, not on the
   commit that `git merge` makes by itself. See the README to enable it.
 - `tools/scorecard.py` validates every package under `examples/` and `templates/` and writes

@@ -1,0 +1,4 @@
+name: m
+tasks:
+  - path: tasks/report.md
+    role: analyst

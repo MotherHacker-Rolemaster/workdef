@@ -28,6 +28,13 @@
     "note": "plan with dependencies, a role and a milestone"
   },
   {
+    "kind": "valid",
+    "slug": "spec-version-unquoted",
+    "rule": null,
+    "code": null,
+    "note": "spec_version is the number 0.3, not a string"
+  },
+  {
     "kind": "invalid",
     "slug": "rule01-missing-mission-md",
     "rule": 1,
@@ -47,6 +54,13 @@
     "rule": 1,
     "code": "missing-objective",
     "note": "mission.md without an Objective section"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule01-objective-in-code-fence",
+    "rule": 1,
+    "code": "missing-objective",
+    "note": "the only Objective heading is inside a code fence"
   },
   {
     "kind": "invalid",
@@ -85,10 +99,31 @@
   },
   {
     "kind": "invalid",
+    "slug": "rule04-directory-for-a-file",
+    "rule": 4,
+    "code": "missing-reference",
+    "note": "variants names a directory, not a file"
+  },
+  {
+    "kind": "invalid",
     "slug": "rule05-reference-escapes-root",
     "rule": 5,
     "code": "reference-escapes-root",
     "note": "standalone mission with a .. reference"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule05-upward-inside-the-package",
+    "rule": 5,
+    "code": "reference-escapes-root",
+    "note": "standalone mission with a .. reference that stays inside"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule05-drive-path",
+    "rule": 5,
+    "code": "reference-escapes-root",
+    "note": "a reference with a drive letter, absolute on any system"
   },
   {
     "kind": "invalid",
@@ -110,6 +145,20 @@
     "rule": 8,
     "code": "invalid-mission",
     "note": "a listed mission does not lie under missions/"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule08-listed-campaign",
+    "rule": 8,
+    "code": "invalid-mission",
+    "note": "an entry of missions is a campaign"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule08-listed-mission-with-a-cycle",
+    "rule": 8,
+    "code": "invalid-mission",
+    "note": "a listed mission breaks rule 11 only: rules 9-14 count too"
   },
   {
     "kind": "invalid",
@@ -148,6 +197,13 @@
   },
   {
     "kind": "invalid",
+    "slug": "rule12-undeclared-role-without-spec-version",
+    "rule": 12,
+    "code": "undeclared-role",
+    "note": "no spec_version: rules 10-14 apply"
+  },
+  {
+    "kind": "invalid",
     "slug": "rule13-missing-task-objective",
     "rule": 13,
     "code": "missing-task-objective",
@@ -159,5 +215,12 @@
     "rule": 14,
     "code": "empty-plan",
     "note": "plan.md is empty"
+  },
+  {
+    "kind": "invalid",
+    "slug": "rule14-blank-plan",
+    "rule": 14,
+    "code": "empty-plan",
+    "note": "plan.md has only white space"
   }
 ]
