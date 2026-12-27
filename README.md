@@ -76,6 +76,22 @@ Exit codes: 0 all resolved, 1 any code above, 2 usage error (no such directory, 
 `missions:` that is not a readable mission, missing or malformed map, `agentdef` not available). The codes are
 not those of Appendix A of the specification.
 
+## Scorecard
+
+[`docs/scorecard.md`](docs/scorecard.md) has the validation result of every package under `examples/` and
+`templates/`. It is generated; `conformance/` is not in it. From the root of the repository:
+
+```
+python tools/scorecard.py
+python tools/scorecard.py --check
+```
+
+The first writes the file. The second writes nothing and fails if a package fails or if the file is not up to
+date. The tool uses the `workdef` of `pysrc/` and needs PyYAML.
+
+Exit codes: 0 done; 1 a package fails, no package is found (nothing is written) or, with `--check`, the file is
+not up to date; 2 usage error.
+
 ## Status
 
 Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the `workdef` command (`pip install -e .`) checks all 14 validation rules (`workdef validate <path>`) and the [agent bindings](#check-the-bindings) (`workdef check-bindings`); the [conformance corpus](conformance/README.md) has valid cases and a case for every rule and error code; importers and adapters are not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).

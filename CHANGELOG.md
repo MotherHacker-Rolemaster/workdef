@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `tools/scorecard.py` validates every package under `examples/` and `templates/` and writes
+  [`docs/scorecard.md`](docs/scorecard.md); `--check` fails on a failing package or a stale file.
 - Command `workdef check-bindings <path> --map <file>`: checks that the `agentdef:` bindings of a mission or a
   campaign resolve to a valid agent. It needs `agentdef` installed; `workdef validate` does not. See the README.
 - The worked mission binding has no `source:` key.
