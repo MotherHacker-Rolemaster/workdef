@@ -16,10 +16,10 @@ Mirrors the maturation path that took UADF research to the published AgentDef sp
 
 ## Phase 1 — Validation
 
-- [ ] `workdef validate` CLI (Python, same stack as agentdef)
-- [ ] Error codes appendix
-- [ ] Conformance corpus (valid/ + invalid/ per rule, manifest.json)
-- [ ] Pre-commit hook
+- [x] `workdef validate` CLI (Python, same stack as agentdef)
+- [x] Error codes appendix
+- [x] Conformance corpus (valid/ + invalid/ per rule, manifest.json)
+- [x] Pre-commit hook
 
 ## Phase 2 — Interop
 
