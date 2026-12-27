@@ -14,10 +14,10 @@ from packages import PLAN_RULES_APPLY, PLAN_RULES_DO_NOT_APPLY, build, campaign,
 
 def tasks(graph: dict[str, list[str]]) -> str:
     """The `tasks:` list of a manifest, in the object form."""
-    entries = "".join(
-        f"  - {{path: '{path}', depends_on: [{', '.join(f"'{dep}'" for dep in deps)}]}}\n"
-        for path, deps in graph.items()
-    )
+    entries = ""
+    for path, deps in graph.items():
+        listed = ", ".join(f"'{dep}'" for dep in deps)  # apart: Python 3.10 does not nest these quotes
+        entries += f"  - {{path: '{path}', depends_on: [{listed}]}}\n"
     return f"tasks:\n{entries}"
 
 
