@@ -46,7 +46,8 @@ Copy [`templates/starter`](templates/starter) for a mission or [`templates/start
 workdef check-bindings <path> --map <file>
 ```
 
-`<path>` is a mission or a campaign. For a campaign, every listed mission is checked.
+`<path>` is a mission or a campaign. For a campaign, every listed mission is checked. A `bindings:` of the
+campaign itself is not looked at: bindings belong to a mission (SPEC §4.8).
 
 The map is a YAML file from agent name to directory. Paths are relative to the map file, with `/`.
 
@@ -68,15 +69,16 @@ passes `agentdef validate`. Other schemes, such as `human:` and `service:`, are 
 | `binding-path-missing` | The directory that the map gives does not exist, with exactly that case |
 | `binding-name-mismatch` | The manifest of the agent has another `name` |
 | `binding-agent-invalid` | The agent does not pass `agentdef validate`; its codes follow |
-| `binding-malformed` | A listed binding file cannot be read, leaves the package root or has no `agent` of the form `scheme:name` |
+| `binding-malformed` | `bindings:` is not a list or has an entry that is not a string; or a listed file cannot be read, leaves the package root or has no `agent` of the form `scheme:name` |
 | `no-agentdef-binding` | No `agentdef:` binding and no other error: nothing was checked |
 
-Exit codes: 0 all resolved, 1 any code above, 2 usage error (no such directory, unreadable manifest, missing or
-malformed map, `agentdef` not available). The codes are not those of Appendix A of the specification.
+Exit codes: 0 all resolved, 1 any code above, 2 usage error (no such directory, unreadable manifest, a listed entry of
+`missions:` that is not a readable mission, missing or malformed map, `agentdef` not available). The codes are
+not those of Appendix A of the specification.
 
 ## Status
 
-Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the `workdef` command checks all 14 validation rules (`pip install -e .`, then `workdef validate <path>`); the [conformance corpus](conformance/README.md) has valid cases and a case for every rule and error code; the rest of the tooling is not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
+Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the `workdef` command (`pip install -e .`) checks all 14 validation rules (`workdef validate <path>`) and the [agent bindings](#check-the-bindings) (`workdef check-bindings`); the [conformance corpus](conformance/README.md) has valid cases and a case for every rule and error code; importers and adapters are not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
 
 ## License
 
