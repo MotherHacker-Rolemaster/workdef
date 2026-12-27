@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Command `workdef check-bindings <path> --map <file>`: checks that the `agentdef:` bindings of a mission or a
+  campaign resolve to a valid agent. It needs `agentdef` installed; `workdef validate` does not. See the README.
+- The worked mission binding has no `source:` key.
 - Validator: package `pysrc/workdef`, command `workdef validate <path>`, with the 14 rules of `spec/SPEC.md`
   §5. Rules 10-14 apply from `spec_version` `"0.3"`, and to a manifest with no `spec_version`. Needs PyYAML.
 - Conformance corpus in [`conformance/`](conformance/README.md), indexed by `manifest.json`: valid packages,

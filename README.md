@@ -38,6 +38,42 @@ my-mission/
 
 Copy [`templates/starter`](templates/starter) for a mission or [`templates/starter-campaign`](templates/starter-campaign) for a campaign world. See [`spec/SPEC.md`](spec/SPEC.md) for the full specification (v0.3, frozen) and [`examples/partner-intelligence-campaign`](examples/partner-intelligence-campaign) for a worked campaign with a nested mission bound to an AgentDef agent.
 
+## Check the bindings
+
+`workdef validate` never looks at whether a binding resolves (SPEC §4.8). A separate command does:
+
+```
+workdef check-bindings <path> --map <file>
+```
+
+`<path>` is a mission or a campaign. For a campaign, every listed mission is checked.
+
+The map is a YAML file from agent name to directory. Paths are relative to the map file, with `/`.
+
+```yaml
+agentdef:
+  twitter-news-analyst: agents/twitter-news-analyst
+```
+
+The command needs [AgentDef](https://agentdef.github.io/agentdef/) installed from a clone
+(`pip install -e <clone>`). It is not a dependency of this package.
+
+Each binding gives one line, `mission | role | agent | path | result`. An `agentdef:` binding is `valid` when
+the name is in the map, the directory exists, the `name` of its manifest is the one asked for and the agent
+passes `agentdef validate`. Other schemes, such as `human:` and `service:`, are `not checked` and do not fail.
+
+| Code | Meaning |
+|---|---|
+| `binding-not-in-map` | The map has no entry for the agent name |
+| `binding-path-missing` | The directory that the map gives does not exist, with exactly that case |
+| `binding-name-mismatch` | The manifest of the agent has another `name` |
+| `binding-agent-invalid` | The agent does not pass `agentdef validate`; its codes follow |
+| `binding-malformed` | A listed binding file cannot be read, leaves the package root or has no `agent` of the form `scheme:name` |
+| `no-agentdef-binding` | No `agentdef:` binding and no other error: nothing was checked |
+
+Exit codes: 0 all resolved, 1 any code above, 2 usage error (no such directory, unreadable manifest, missing or
+malformed map, `agentdef` not available). The codes are not those of Appendix A of the specification.
+
 ## Status
 
 Incubating. The specification 0.3 is frozen since 2026-12-26 ([review](spec/REVIEW-0.3.md)); the `workdef` command checks all 14 validation rules (`pip install -e .`, then `workdef validate <path>`); the [conformance corpus](conformance/README.md) has valid cases and a case for every rule and error code; the rest of the tooling is not built yet. Extracted from the work_framework research and mission-authoring practice of the AI-ROLEMASTER project, following the same path AgentDef took: research → separate repo → spec + conformance + tooling → adoption. See [ROADMAP.md](ROADMAP.md).
