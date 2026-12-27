@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from packages import build, campaign, mission
@@ -204,6 +205,18 @@ def test_an_agent_manifest_that_cannot_be_read_is_only_invalid(tmp_path, capsys,
     assert "mismatch" not in result
 
 
+def test_a_manifest_that_only_agentdef_reads_is_invalid(tmp_path, capsys, monkeypatch):
+    # agentdef takes `Manifest.yaml` where case does not matter. A stand-in that accepts the agent
+    # gives the same case on every system.
+    directory = agent(tmp_path / "agents" / "news")
+    (directory / "manifest.yaml").rename(directory / "Manifest.yaml")
+    accepted = SimpleNamespace(valid=True, codes=[])
+    monkeypatch.setattr(bindings, "_load_validate", lambda: lambda path: accepted)
+    status, out, _ = run(capsys, bound(tmp_path), map_file(tmp_path))
+    assert status == 1
+    assert line(out)[4] == "binding-agent-invalid (manifest.yaml cannot be read)"
+
+
 @needs_agentdef
 @pytest.mark.parametrize(
     "files, reason",
@@ -345,6 +358,18 @@ def test_a_listed_mission_that_cannot_be_read_is_a_usage_error(tmp_path, capsys,
     build(root, {"missions/empty/": ""})
     status, out, err = run(capsys, root, map_file(tmp_path))
     assert (status, out) == (2, "")
+    assert "workdef validate" in err
+
+
+@needs_agentdef
+def test_a_listed_campaign_is_a_usage_error(tmp_path, capsys):
+    agent(tmp_path / "agents" / "news")
+    root = two_missions(tmp_path, MANIFEST, MANIFEST)
+    build(root, {"manifest.yaml": "name: c\nkind: campaign\nmissions: [missions/one, missions/sub]\n"})
+    campaign(root / "missions" / "sub", "missions: [missions/hidden]\n")
+    status, out, err = run(capsys, root, map_file(tmp_path))
+    assert (status, out) == (2, "")
+    assert "'missions/sub' is a campaign, not a mission" in err
     assert "workdef validate" in err
 
 

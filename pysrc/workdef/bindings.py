@@ -166,6 +166,8 @@ def _missions(root: Path) -> Iterator[tuple[Path, dict]]:
             manifest = rules._manifest(directory)
         if manifest is None:
             raise _unreadable(f"the listed mission {entry!r} cannot be read")
+        if manifest.get("kind") == "campaign":  # not a mission (I6), and its own would be left out
+            raise _unreadable(f"the listed entry {entry!r} is a campaign, not a mission")
         yield directory, manifest
 
 
